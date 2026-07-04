@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#010409"/>
+<meta name="description" content="Jytalis — Outil éducatif de suivi biologique. Comprenez vos analyses biologiques. Ne constitue pas un diagnostic médical."/>
+<meta name="keywords" content="santé, biologique, éducatif, biomarqueurs, suivi"/>
+<meta property="og:title" content="Jytalis — Suivi biologique éducatif"/>
+<meta property="og:description" content="Outil éducatif de suivi biologique. Ne remplace pas un avis médical."/>
+<link rel="manifest" href="/manifest.json"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Jytalis"/>
+<title>Jytalis — Bio Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════
+   JYTALIS v4 — COCKPIT BIOLOGIQUE FUTURISTE
+   Inspiré : interfaces SF médicales, terminaux
+   de surveillance biomédicale, NASA mission ctrl
+   ══════════════════════════════════════════════ */
+:root{
+  --void:#010409;
+  --deep:#050c14;
+  --hull:#091520;
+  --panel:rgba(0,212,255,0.04);
+  --panel2:rgba(0,212,255,0.08);
+  --seam:rgba(0,212,255,0.12);
+  --seam2:rgba(0,212,255,0.22);
+  --cry:#00D4FF;
+  --cry2:#0099BB;
+  --bio:#00FF9F;
+  --bio2:#00CC80;
+  --amber:#FF9F00;
+  --red:#FF3355;
+  --pur:#9955FF;
+  --mito:#FF5500;
+  --gold:#FFD700;
+  --t1:#E8F4FF;
+  --t2:#6B99BB;
+  --t3:#2A4455;
+  --t4:#0D2030;
+  /* Fonts */
+  --mono:'Space Mono',monospace;
+  --sans:'Space Grotesk',sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+  background:var(--void);
+  font-family:var(--sans);
+  color:var(--t1);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── BACKGROUND GRID ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0,212,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(153,85,255,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 80%, rgba(0,255,159,0.04) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── PANEL (glass cockpit) ── */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--seam);
+  border-radius:4px;
+  position:relative;
+  z-index:1;
+  overflow:hidden;
+}
+.panel::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cry),transparent);
+  opacity:0.5;
+}
+.panel.active{
+  border-color:var(--seam2);
+  background:var(--panel2);
+}
+.panel.active::before{opacity:1;}
+.panel.warn{border-color:rgba(255,159,0,0.3);}
+.panel.warn::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.panel.alert{border-color:rgba(255,51,85,0.35);}
+.panel.alert::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+
+/* ── PANEL CORNER MARKS ── */
+.panel-corner{position:relative;}
+.panel-corner::after{
+  content:'';
+  position:absolute;
+  bottom:0;right:0;
+  width:10px;height:10px;
+  border-bottom:1px solid var(--cry);
+  border-right:1px solid var(--cry);
+  opacity:0.4;
+}
+.panel-corner::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:10px;height:10px;
+  border-top:1px solid var(--cry);
+  border-left:1px solid var(--cry);
+  opacity:0.4;
+}
+
+/* ── MONO TEXT ── */
+.mono{font-family:var(--mono);letter-spacing:0.05em}
+.mono-sm{font-family:var(--mono);font-size:10px;letter-spacing:0.08em}
+.sys-label{font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:0.2em;color:var(--t3);text-transform:uppercase}
+.val-display{font-family:var(--mono);font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1}
+
+/* ── SCAN LINE EFFECT ── */
+@keyframes scanline{
+  0%{transform:translateY(-100%)}
+  100%{transform:translateY(100vh)}
+}
+.scanline{
+  position:fixed;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,0.15),transparent);
+  animation:scanline 8s linear infinite;
+  pointer-events:none;z-index:999;
+}
+
+/* ── BLINK ── */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 8px currentColor,0 0 16px currentColor}50%{box-shadow:0 0 20px currentColor,0 0 40px currentColor,0 0 60px currentColor}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes countUp{from{opacity:0}to{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:0}}
+@keyframes rgbShift{
+  0%{text-shadow:2px 0 var(--red),-2px 0 var(--cry)}
+  25%{text-shadow:-2px 0 var(--pur),2px 0 var(--bio)}
+  50%{text-shadow:2px 0 var(--cry),-2px 0 var(--amber)}
+  75%{text-shadow:-2px 0 var(--bio),2px 0 var(--red)}
+  100%{text-shadow:2px 0 var(--red),-2px 0 var(--cry)}
+}
+@keyframes matrixRain{
+  0%{opacity:0;transform:translateY(-100%)}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{opacity:0;transform:translateY(100%)}
+}
+.fu{animation:fadeUp .5s ease both}
+.si{animation:slideIn .4s ease both}
+
+/* ── STATUS DOT ── */
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-ok{background:var(--bio);box-shadow:0 0 6px var(--bio),0 0 12px var(--bio);animation:blink 3s ease-in-out infinite}
+.dot-warn{background:var(--amber);box-shadow:0 0 6px var(--amber);animation:blink 1.5s ease-in-out infinite}
+.dot-alert{background:var(--red);box-shadow:0 0 6px var(--red);animation:blink 0.8s ease-in-out infinite}
+.dot-nd{background:var(--t3)}
+
+/* ── BADGE ── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:2px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.tag-ok{background:rgba(0,255,159,0.1);color:var(--bio);border:1px solid rgba(0,255,159,0.25)}
+.tag-w{background:rgba(255,159,0,0.1);color:var(--amber);border:1px solid rgba(255,159,0,0.25)}
+.tag-b{background:rgba(255,51,85,0.1);color:var(--red);border:1px solid rgba(255,51,85,0.25)}
+.tag-nd{background:rgba(255,255,255,0.04);color:var(--t3);border:1px solid rgba(255,255,255,0.08)}
+.tag-cry{background:rgba(0,212,255,0.1);color:var(--cry);border:1px solid rgba(0,212,255,0.25)}
+
+/* ── INPUT ── */
+.bio-inp{
+  width:80px;padding:8px 6px;
+  background:rgba(0,0,0,0.4);
+  border:1px solid var(--seam);
+  border-radius:2px;
+  color:var(--cry);
+  font-family:var(--mono);font-size:16px;font-weight:700;
+  text-align:center;outline:none;
+  transition:all .2s;
+  caret-color:var(--cry);
+}
+.bio-inp:focus{
+  border-color:var(--cry);
+  background:rgba(0,212,255,0.06);
+  box-shadow:0 0 0 1px var(--cry),0 0 20px rgba(0,212,255,0.15);
+  color:var(--t1);
+}
+.bio-inp.s-ok{border-color:rgba(0,255,159,0.4);color:var(--bio)}
+.bio-inp.s-w{border-color:rgba(255,159,0,0.4);color:var(--amber)}
+.bio-inp.s-b{border-color:rgba(255,51,85,0.4);color:var(--red)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+
+/* ── BUTTON ── */
+.btn{
+  width:100%;padding:14px;
+  border:1px solid var(--cry);
+  border-radius:2px;
+  background:rgba(0,212,255,0.08);
+  color:var(--cry);
+  font-family:var(--mono);font-size:12px;font-weight:700;
+  letter-spacing:0.15em;text-transform:uppercase;
+  cursor:pointer;
+  transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,212,255,0.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn:hover{background:rgba(0,212,255,0.15);box-shadow:0 0 20px rgba(0,212,255,0.2);}
+.btn:hover::before{opacity:1}
+.btn:disabled{border-color:var(--t3);color:var(--t3);background:none;cursor:not-allowed;box-shadow:none}
+.btn-ghost{
+  background:none;
+  border:1px solid var(--seam2);
+  border-radius:2px;
+  color:var(--t2);
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.1em;
+  padding:8px 14px;cursor:pointer;
+  transition:all .2s;
+  text-transform:uppercase;
+}
+.btn-ghost:hover{border-color:var(--cry);color:var(--cry)}
+
+/* ── RANGE ── */
+input[type=range]{
+  width:100%;-webkit-appearance:none;height:2px;
+  background:var(--seam2);outline:none;cursor:pointer;border-radius:2px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--cry);cursor:pointer;border:2px solid var(--void);
+  box-shadow:0 0 10px var(--cry);
+}
+
+/* ── TEXTAREA ── */
+textarea{
+  width:100%;min-height:76px;padding:12px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--seam);
+  border-radius:2px;
+  color:var(--t1);font-size:13px;font-family:var(--sans);line-height:1.6;
+  resize:vertical;outline:none;
+  transition:border-color .2s;
+}
+textarea:focus{border-color:var(--cry);box-shadow:0 0 0 1px rgba(0,212,255,0.2)}
+textarea::placeholder{color:var(--t3)}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(1,4,9,0.95);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--seam);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cry),transparent);
+  opacity:0.5;
+}
+.nb{
+  flex:1;padding:10px 0 8px;
+  background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--t3);font-family:var(--mono);font-size:8px;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  position:relative;transition:color .2s;
+}
+.nb.act{color:var(--cry)}
+.nb.act::after{
+  content:'';
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:30px;height:1px;background:var(--cry);
+  box-shadow:0 0 8px var(--cry);
+}
+.ni{font-size:18px;line-height:1;filter:grayscale(1);transition:filter .2s}
+.nb.act .ni{filter:none;filter:drop-shadow(0 0 5px var(--cry))}
+.nd{
+  position:absolute;top:5px;right:20%;
+  width:13px;height:13px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:7px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);
+  box-shadow:0 0 6px var(--red);
+}
+
+/* ── HEADER ── */
+.hdr{
+  background:rgba(1,4,9,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--seam);
+  padding:10px 14px;
+  position:sticky;top:0;z-index:50;
+}
+
+/* ── CONTENT ── */
+.ctn{
+  max-width:600px;margin:0 auto;
+  padding:12px 12px 90px;
+  position:relative;z-index:1;
+}
+
+/* ── COCKPIT HEX GRID ── */
+.hex-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:12px;
+}
+.hex-cell{
+  aspect-ratio:1;
+  background:var(--panel);
+  border:1px solid var(--seam);
+  border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:all .25s;
+  padding:10px 6px;
+}
+.hex-cell::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);
+  opacity:0.3;
+}
+.hex-cell.ok{border-color:rgba(0,255,159,0.25);color:var(--bio)}
+.hex-cell.ok::before{opacity:0.5}
+.hex-cell.watch{border-color:rgba(255,159,0,0.25);color:var(--amber)}
+.hex-cell.alert{border-color:rgba(255,51,85,0.3);color:var(--red);animation:pulseGlow 2s ease-in-out infinite}
+.hex-cell.nd{color:var(--t3)}
+.hex-cell:hover{background:var(--panel2);transform:scale(1.02)}
+.hex-icon{font-size:22px;line-height:1}
+.hex-name{font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:0.12em;text-align:center;text-transform:uppercase;opacity:0.8}
+.hex-status{font-family:var(--mono);font-size:7px;letter-spacing:0.1em;text-align:center;margin-top:2px}
+
+/* ── RADAR SVG ── */
+.radar-wrap{position:relative;width:100%;max-width:240px;margin:0 auto}
+
+/* ── ZONE GAUGE ── */
+.zone-gauge{
+  height:8px;border-radius:2px;
+  background:rgba(255,255,255,0.05);
+  position:relative;overflow:visible;
+  margin-bottom:10px;
+}
+.zg-ref{
+  position:absolute;top:0;bottom:0;
+  background:rgba(0,255,159,0.15);
+  border-left:1px solid rgba(0,255,159,0.4);
+  border-right:1px solid rgba(0,255,159,0.4);
+}
+.zg-fill{
+  position:absolute;top:0;left:0;bottom:0;
+  transition:width .9s cubic-bezier(.34,1.56,.64,1);
+}
+.zg-cursor{
+  position:absolute;top:50%;
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--void);
+  transform:translate(-50%,-50%);
+  transition:left .9s cubic-bezier(.34,1.56,.64,1),background .3s;
+  z-index:2;
+}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--seam2);border-radius:2px}
+
+/* ── ONBOARDING ── */
+.step-dot{height:3px;border-radius:2px;transition:all .4s}
+
+/* ── LOADING SCREEN ── */
+.load-bar{height:2px;background:var(--seam);border-radius:2px;overflow:hidden;margin:4px 0}
+.load-fill{height:100%;background:linear-gradient(90deg,var(--cry),var(--bio));border-radius:2px;animation:loading 2s ease-in-out infinite alternate}
+@keyframes loading{from{width:0%}to{width:100%}}
+
+/* ── MARKER CARD ── */
+.mk-card{padding:14px 0;border-bottom:1px solid rgba(0,212,255,0.06)}
+.mk-card:last-child{border-bottom:none;padding-bottom:0}
+
+/* ── CONTEXT BOX ── */
+.ctx-box{
+  padding:10px 13px;border-radius:2px;margin-top:8px;
+  border-left:2px solid currentColor;
+}
+
+/* ── PLAN CARD ── */
+.pc{
+  background:var(--panel);border:1px solid var(--seam);
+  border-radius:4px;padding:20px;margin-bottom:12px;
+  position:relative;
+}
+.pc.pop{border-color:var(--seam2);background:rgba(0,212,255,0.06)}
+
+/* ── ACCORD ── */
+.ac-hdr{
+  width:100%;padding:12px 14px;background:none;border:none;
+  cursor:pointer;display:flex;align-items:center;gap:12px;
+  text-align:left;font-family:inherit;
+}
+.ac-arr{margin-left:auto;color:var(--t3);font-size:9px;transition:transform .3s;font-family:var(--mono)}
+.ac-arr.op{transform:rotate(180deg)}
+
+/* ── SYMPTOM TAG ── */
+.stag{
+  display:inline-flex;align-items:center;padding:5px 11px;border-radius:2px;
+  font-size:11px;cursor:pointer;margin:3px;
+  border:1px solid var(--seam);background:transparent;
+  color:var(--t2);font-family:var(--sans);
+  transition:all .2s;
+}
+.stag:hover{border-color:var(--cry);color:var(--cry)}
+.stag.on{background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.4);color:var(--cry);font-weight:600}
+
+/* ── DRUG ROW ── */
+.drug-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:2px;
+  border:1px solid var(--seam);
+  background:transparent;margin-bottom:7px;cursor:pointer;
+  transition:all .2s;
+}
+.drug-row:hover{border-color:var(--seam2)}
+.drug-row.on{border-color:rgba(255,51,85,0.35);background:rgba(255,51,85,0.05)}
+.drug-chk{
+  width:16px;height:16px;border-radius:2px;
+  border:1px solid var(--t3);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;
+}
+.drug-row.on .drug-chk{border-color:var(--red);background:var(--red);color:var(--void)}
+
+/* ── HISTORY CARD ── */
+.hc{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border:1px solid var(--seam);border-radius:4px;
+  margin-bottom:8px;cursor:pointer;transition:all .2s;background:var(--panel);
+}
+.hc:hover{border-color:var(--seam2)}
+
+/* ── ANALYSIS TYPING ── */
+.analysis-text{
+  font-size:14px;color:var(--t2);
+  white-space:pre-wrap;line-height:1.9;
+  font-family:var(--sans);
+}
+.cursor-blink{animation:blink .7s ease-in-out infinite;color:var(--cry)}
+
+/* ── LOADING COCKPIT ── */
+.cockpit-loading{
+  display:flex;flex-direction:column;gap:8px;
+  padding:24px;font-family:var(--mono);
+}
+.cl-row{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--t2)}
+.cl-bar{flex:1;height:1px;background:var(--seam);position:relative;overflow:hidden}
+.cl-bar::after{
+  content:'';position:absolute;top:0;left:0;height:100%;
+  background:var(--cry);
+  animation:loading 1.5s ease-in-out infinite alternate;
+}
+</style>
+</head>
+<body>
+
+<!-- Scanline effect -->
+<div class="scanline"></div>
+
+<div id="app"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// JYTALIS v4 — COCKPIT BIOLOGIQUE
+// Architecture médicalement sécurisée + Design futuriste
+// ══════════════════════════════════════════════════════════════
+
+const S={
+  screen:'boot', // boot → onboarding → app
+  bootPct:0,step:0,tab:'dashboard',
+  profile:{name:'',age:'',sex:'H',goal:'energie'},
+  values:{},symptoms:[],intensity:0,freeText:'',
+  plan:'free',openGroup:null,
+  analysis:'',loading:false,error:'',
+  history:[],drugs:[],showTyping:false,
+};
+
+function sv(k,v){try{localStorage.setItem('jyt:'+k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}}
+function lv(k,d){try{const v=localStorage.getItem('jyt:'+k);return v!==null?v:d;}catch(e){return d;}}
+S.values=JSON.parse(lv('values','{}'));
+S.simpleTab='dashboard';
+S.symptoms=JSON.parse(lv('symptoms','[]'));
+S.plan=lv('plan','free');
+S.history=JSON.parse(lv('history','[]'));
+S.drugs=JSON.parse(lv('drugs','[]'));
+S.profile=JSON.parse(lv('profile','{"name":"","age":"","sex":"H","goal":"energie"}'));
+const hasOnboarded=lv('onboarded','')!=='';
+
+// ── ESSAI GRATUIT 7 JOURS ────────────────────────────────────
+function initTrial(){
+  const trialStart = lv('trial_start','');
+  if(!trialStart && S.plan === 'free'){
+    // Premier lancement — démarrer l'essai
+    sv('trial_start', new Date().toISOString());
+  }
+}
+function getTrialInfo(){
+  const trialStart = lv('trial_start','');
+  if(!trialStart) return {active:false, daysLeft:0, expired:false};
+  const start = new Date(trialStart);
+  const now = new Date();
+  const daysPassed = Math.floor((now - start) / (1000*60*60*24));
+  const daysLeft = Math.max(0, CONFIG.trialDays - daysPassed);
+  const expired = daysPassed >= CONFIG.trialDays && S.plan === 'free';
+  return {active: daysLeft > 0, daysLeft, expired, daysPassed};
+}
+function trialHasAccess(feature){
+  // Pendant l'essai gratuit → accès complet
+  const trial = getTrialInfo();
+  if(trial.active && S.plan === 'free') return true;
+  return hasFeature(feature);
+}
+initTrial();
+
+// ── SYSTEMS CONFIG ─────────────────────────────────────────────
+
+// ══════════════════════════════════════════════════════════════
+// MODULE I18N — INTERNATIONALISATION
+// Langues : FR · ES · EN · DE · IT
+// Détection automatique de la langue du navigateur
+// ══════════════════════════════════════════════════════════════
+
+const I18N = {
+  fr: {
+    // Navigation
+    nav_dashboard: 'Accueil',
+    nav_bilan: 'Bilan',
+    nav_symptoms: 'Symptômes',
+    nav_protocol: 'Conseils',
+    nav_analyse: 'IA',
+
+    // Header
+    app_subtitle: 'SUIVI BIOLOGIQUE ÉDUCATIF',
+    app_tagline: 'BIO-INTELLIGENCE · ÉDUCATIF',
+
+    // Boot
+    boot_title: 'JYTALIS BIO-INTELLIGENCE SYSTEM v5.0',
+    boot_init: 'INIT SYSTÈME BIOLOGIQUE',
+    boot_markers: 'CHARGEMENT MARQUEURS',
+    boot_security: 'PROTOCOLES DE SÉCURITÉ',
+    boot_ai: 'MOTEUR IA ÉDUCATIF',
+    boot_rgpd: 'CHIFFREMENT RGPD',
+    boot_footer: 'OUTIL ÉDUCATIF UNIQUEMENT · NON MÉDICAL',
+
+    // Onboarding
+    onboarding_profile: 'CONFIGURATION INITIALE // PROFIL OPÉRATEUR',
+    onboarding_firstname: 'Prénom',
+    onboarding_firstname_placeholder: 'Comment souhaitez-vous être appelé·e ?',
+    onboarding_age: 'Âge',
+    onboarding_sex: 'Sexe biologique',
+    onboarding_male: 'HOMME',
+    onboarding_female: 'FEMME',
+    onboarding_goal: 'Objectif principal',
+    onboarding_goal_energy: 'ÉNERGIE',
+    onboarding_goal_pain: 'DOULEURS',
+    onboarding_goal_longevity: 'LONGÉVITÉ',
+    onboarding_goal_sport: 'PERFORMANCE',
+    onboarding_start: 'INITIALISER LE SYSTÈME →',
+    onboarding_local: 'DONNÉES LOCALES · AUCUNE TRANSMISSION',
+    onboarding_s1_title: 'BIOMARQUEURS VISUELS',
+    onboarding_s1_desc: 'Saisissez vos analyses biologiques. Chaque marqueur s'affiche avec sa position sur la jauge, par rapport aux plages médicale et fonctionnelle de référence.',
+    onboarding_s2_title: 'INFORMATION ÉDUCATIVE',
+    onboarding_s2_desc: 'Jytalis est un outil d'éducation en santé. Il fournit des informations générales et ne constitue jamais un diagnostic médical.',
+    onboarding_s3_title: 'AVERTISSEMENT SYSTÈME',
+    onboarding_s3_desc: 'IMPORTANT : Cet outil est exclusivement éducatif. Consultez toujours un professionnel de santé qualifié pour l'interprétation de vos analyses.',
+    onboarding_next: 'SUIVANT',
+    onboarding_access: 'ACCÉDER AU SYSTÈME →',
+    onboarding_understood: 'J'ai compris — Démarrer',
+    onboarding_back: '← RETOUR',
+
+    // Dashboard
+    dashboard_hello: 'Bonjour',
+    dashboard_title: 'Votre tableau de bord biologique',
+    dashboard_plan: 'S'ABONNER →',
+    dashboard_completeness: 'Complétude de votre bilan',
+    dashboard_markers: 'marqueurs · Fiabilité',
+    dashboard_disclaimer: 'Les zones affichées sont indicatives. Elles ne constituent pas un diagnostic. Consultez votre médecin.',
+    dashboard_systems: 'SYSTÈMES BIOLOGIQUES // VUE COCKPIT',
+    dashboard_actions: 'ACTIONS',
+    dashboard_history_title: 'DERNIERS BILANS',
+
+    // Actions
+    action_bilan: 'Mon bilan',
+    action_symptoms: 'Symptômes',
+    action_drugs: 'Médicaments',
+    action_protocol: 'Conseils',
+    action_ai: 'Analyse IA',
+    action_evolution: 'Évolution',
+    action_history: 'Historique',
+    action_pdf: 'PDF Médecin',
+    action_pro: 'Espace Pro',
+
+    // Zones
+    zone_ok: 'RÉFÉRENCE',
+    zone_watch: 'À SURVEILLER',
+    zone_out: 'HORS PLAGE',
+    zone_nd: 'NON RENSEIGNÉ',
+    zone_ok_short: 'REF',
+    zone_watch_short: 'SUV',
+    zone_out_short: 'OUT',
+    zone_nd_short: 'N/R',
+
+    // Bilan
+    bilan_intro: 'Saisissez vos valeurs. La jauge indique votre position par rapport à la plage de référence fonctionnelle (vert) et à la norme de laboratoire standard.',
+    bilan_save: '💾 SAUVEGARDER',
+    bilan_export: '📄 TXT',
+    bilan_pdf: '🖨️ PDF MÉDECIN',
+    bilan_evolution: '📈 ÉVOLUTION',
+    bilan_labo: 'LABO',
+    bilan_fonc: 'FONC',
+    bilan_not_entered: 'NON RENSEIGNÉ',
+    bilan_press: 'Appuyez pour saisir',
+    bilan_entered: 'renseigné',
+    bilan_entered_pl: 'renseignés',
+
+    // Trial
+    trial_active: 'ESSAI GRATUIT',
+    trial_days_left: 'JOUR(S) RESTANT(S) · ACCÈS COMPLET',
+    trial_expiring: t('trial_expiring'),
+    trial_expired_title: '🔒 ESSAI DE 7 JOURS EXPIRÉ — SAISIE BLOQUÉE',
+    trial_expired_desc: 'Votre essai gratuit est terminé. Vos données sont conservées. Abonnez-vous pour continuer.',
+    trial_subscribe: 'S'ABONNER — À PARTIR DE 9€/MOIS →',
+    trial_subscribe_short: 'S'abonner',
+
+    // Symptoms
+    sym_description: 'DESCRIPTION SYMPTÔMES',
+    sym_intensity: 'INTENSITÉ GÉNÉRALE',
+    sym_intensity_sub: 'Ressenti global en ce moment',
+    sym_absent: 'ABSENT',
+    sym_intense: 'INTENSE',
+    sym_selected: 'SYMPTÔME(S) ENREGISTRÉ(S)',
+
+    // Protocol
+    protocol_title: '🌿 INFORMATIONS ÉDUCATIVES',
+    protocol_disclaimer: 'Ces informations sont exclusivement éducatives. Elles ne constituent pas des recommandations médicales.',
+    protocol_info: 'INFO',
+    protocol_food: 'ALIMENTATION',
+    protocol_doctor: '→ VOTRE MÉDECIN',
+
+    // AI
+    ai_warning_title: '⚠ AVERTISSEMENT SYSTÈME IA',
+    ai_warning_desc: 'L'analyse IA génère des informations éducatives générales. Elle ne constitue pas un diagnostic médical.',
+    ai_locked_title: '⚡ FONCTIONNALITÉ ESSENTIEL — 9€/MOIS',
+    ai_locked_desc: 'L'analyse IA éducative est disponible dès le plan Essentiel. 7 jours d'essai gratuit.',
+    ai_see_plans: 'VOIR LES PLANS →',
+    ai_confidence: 'FIABILITÉ DE L'ANALYSE',
+    ai_launch: '✨ LANCER L'ANALYSE IA',
+    ai_locked_btn: '🔒 PLAN ESSENTIEL REQUIS',
+    ai_running: 'ANALYSE EN COURS...',
+    ai_read_bio: 'LECTURE BIOMARQUEURS',
+    ai_read_sym: 'ANALYSE SYMPTÔMES',
+    ai_cross: 'CROISEMENT DONNÉES',
+    ai_generate: 'GÉNÉRATION INSIGHTS',
+    ai_validate: 'VALIDATION SÉCURITÉ',
+    ai_result_title: 'ANALYSE IA // INFORMATIONS ÉDUCATIVES',
+    ai_result_sub: 'PAS UN DIAGNOSTIC · PAS UNE PRESCRIPTION',
+    ai_disclaimer: '⚠ INFORMATION ÉDUCATIVE UNIQUEMENT. CONSULTEZ VOTRE MÉDECIN POUR TOUTE DÉCISION DE SANTÉ.',
+    ai_relaunch: '🔄 RELANCER',
+    ai_export: '📄 TXT',
+    ai_pdf: '🖨️ PDF',
+
+    // Plans
+    plan_free: 'DÉCOUVERTE',
+    plan_essentiel: 'ESSENTIEL',
+    plan_premium: 'PREMIUM',
+    plan_pro: 'PROFESSIONNEL',
+    plan_current: '✓ PLAN ACTUEL',
+    plan_free_cta: 'CONTINUER GRATUITEMENT',
+    plan_essentiel_cta: '🚀 DÉMARRER — 7 JOURS GRATUITS',
+    plan_premium_cta: '👑 ACCÈS PREMIUM',
+    plan_pro_cta: '🏥 ACCÈS PROFESSIONNEL',
+    plan_trial_days: 'jours d'essai restant(s)',
+    plan_title: 'PLANS JYTALIS',
+    plan_subtitle: '7 jours d'essai complet · Sans engagement · Annulable à tout moment',
+
+    // History
+    history_title: 'HISTORIQUE DES BILANS',
+    history_save: '💾 SAUVEGARDER LE BILAN ACTUEL',
+    history_empty: 'AUCUN BILAN SAUVEGARDÉ',
+    history_load: 'CHARGER',
+    history_delete: 'DEL',
+    history_markers: 'MARQUEURS',
+
+    // Legal
+    legal_title: 'JYTALIS — MENTIONS LÉGALES & RGPD',
+    legal_medical_warning: 'AVERTISSEMENT MÉDICAL — IMPORTANT',
+    legal_medical_text: 'Jytalis est un outil d'information et d'éducation en biologie et en santé. Il ne constitue en aucun cas un diagnostic médical.',
+    legal_emergency: 'En cas de doute sur votre état de santé, consultez votre médecin traitant ou appelez le 15 (SAMU) en cas d'urgence.',
+    legal_cgu_title: 'CONDITIONS D'UTILISATION',
+    legal_rgpd_title: 'PROTECTION DES DONNÉES — RGPD',
+    legal_rights_title: 'VOS DROITS RGPD',
+    legal_sources_title: 'SOURCES SCIENTIFIQUES',
+    legal_export_btn: '📄 EXPORTER MES DONNÉES',
+
+    // Alerts
+    alert_title: 'ALERTES PRIORITAIRES',
+    alert_drugs: 'ALERTES INTERACTIONS MÉDICAMENTEUSES',
+    alert_drugs_desc: 'Les médicaments suivants peuvent influencer certains marqueurs biologiques.',
+
+    // Pro space
+    pro_title: 'ESPACE PROFESSIONNEL',
+    pro_desc: 'Réservé aux médecins, biologistes, nutritionnistes et professionnels de santé.',
+    pro_upgrade: '👑 PASSER AU PLAN PRO — 49€/MOIS',
+    pro_new_patient: '+ NOUVEAU PATIENT',
+    pro_search: 'Rechercher un patient...',
+    pro_patients: 'PATIENT(S) ENREGISTRÉ(S)',
+    pro_bilans: 'BILANS',
+    pro_alerts: 'ALERTES',
+    pro_no_patient: 'AUCUN PATIENT — Cliquez "+ NOUVEAU PATIENT" pour commencer',
+    pro_load: 'CHARGER',
+
+    // Misc
+    disclaimer_permanent: '${t('disclaimer_permanent')}',
+    lang_label: 'Langue',
+  },
+
+  es: {
+    nav_dashboard: 'Inicio',
+    nav_bilan: 'Análisis',
+    nav_symptoms: 'Síntomas',
+    nav_protocol: 'Consejos',
+    nav_analyse: 'IA',
+    app_subtitle: 'SEGUIMIENTO BIOLÓGICO EDUCATIVO',
+    app_tagline: 'BIO-INTELIGENCIA · EDUCATIVO',
+    boot_title: 'JYTALIS BIO-INTELLIGENCE SYSTEM v5.0',
+    boot_init: 'INIT SISTEMA BIOLÓGICO',
+    boot_markers: 'CARGANDO MARCADORES',
+    boot_security: 'PROTOCOLOS DE SEGURIDAD',
+    boot_ai: 'MOTOR IA EDUCATIVO',
+    boot_rgpd: 'CIFRADO RGPD',
+    boot_footer: 'HERRAMIENTA EDUCATIVA ÚNICAMENTE · NO MÉDICA',
+    onboarding_profile: 'CONFIGURACIÓN INICIAL // PERFIL DE USUARIO',
+    onboarding_firstname: 'Nombre',
+    onboarding_firstname_placeholder: '¿Cómo desea que le llamen?',
+    onboarding_age: 'Edad',
+    onboarding_sex: 'Sexo biológico',
+    onboarding_male: 'HOMBRE',
+    onboarding_female: 'MUJER',
+    onboarding_goal: 'Objetivo principal',
+    onboarding_goal_energy: 'ENERGÍA',
+    onboarding_goal_pain: 'DOLORES',
+    onboarding_goal_longevity: 'LONGEVIDAD',
+    onboarding_goal_sport: 'RENDIMIENTO',
+    onboarding_start: 'INICIAR EL SISTEMA →',
+    onboarding_local: 'DATOS LOCALES · SIN TRANSMISIÓN',
+    onboarding_s1_title: 'BIOMARCADORES VISUALES',
+    onboarding_s1_desc: 'Introduzca sus análisis biológicos. Cada marcador muestra su posición en el indicador, respecto a los rangos médico y funcional de referencia.',
+    onboarding_s2_title: 'INFORMACIÓN EDUCATIVA',
+    onboarding_s2_desc: 'Jytalis es una herramienta de educación en salud. Proporciona información general y nunca constituye un diagnóstico médico.',
+    onboarding_s3_title: 'ADVERTENCIA DEL SISTEMA',
+    onboarding_s3_desc: 'IMPORTANTE: Esta herramienta es exclusivamente educativa. Consulte siempre a un profesional de salud cualificado para la interpretación de sus análisis.',
+    onboarding_next: 'SIGUIENTE',
+    onboarding_access: 'ACCEDER AL SISTEMA →',
+    onboarding_understood: 'Entendido — Comenzar',
+    onboarding_back: '← ATRÁS',
+    dashboard_hello: 'Hola',
+    dashboard_title: 'Su panel de control biológico',
+    dashboard_plan: 'SUSCRIBIRSE →',
+    dashboard_completeness: 'Completitud de su análisis',
+    dashboard_markers: 'marcadores · Fiabilidad',
+    dashboard_disclaimer: 'Los indicadores mostrados son orientativos. No constituyen un diagnóstico. Consulte a su médico.',
+    dashboard_systems: 'SISTEMAS BIOLÓGICOS // VISTA COCKPIT',
+    dashboard_actions: 'ACCIONES',
+    dashboard_history_title: 'ÚLTIMOS ANÁLISIS',
+    action_bilan: 'Mi análisis',
+    action_symptoms: 'Síntomas',
+    action_drugs: 'Medicamentos',
+    action_protocol: 'Consejos',
+    action_ai: 'Análisis IA',
+    action_evolution: 'Evolución',
+    action_history: 'Historial',
+    action_pdf: 'PDF Médico',
+    action_pro: 'Espacio Pro',
+    zone_ok: 'REFERENCIA',
+    zone_watch: 'VIGILAR',
+    zone_out: 'FUERA DE RANGO',
+    zone_nd: 'NO REGISTRADO',
+    zone_ok_short: 'REF',
+    zone_watch_short: 'VIG',
+    zone_out_short: 'OUT',
+    zone_nd_short: 'N/R',
+    bilan_intro: 'Introduzca sus valores. El indicador muestra su posición respecto al rango de referencia funcional (verde) y la norma de laboratorio estándar.',
+    bilan_save: '💾 GUARDAR',
+    bilan_export: '📄 TXT',
+    bilan_pdf: '🖨️ PDF MÉDICO',
+    bilan_evolution: '📈 EVOLUCIÓN',
+    bilan_labo: 'LAB',
+    bilan_fonc: 'FUNC',
+    bilan_not_entered: 'NO REGISTRADO',
+    bilan_press: 'Pulse para introducir',
+    bilan_entered: 'registrado',
+    bilan_entered_pl: 'registrados',
+    trial_active: 'PRUEBA GRATUITA',
+    trial_days_left: 'DÍA(S) RESTANTE(S) · ACCESO COMPLETO',
+    trial_expiring: 'PRUEBA EXPIRANDO',
+    trial_expired_title: '🔒 PRUEBA DE 7 DÍAS EXPIRADA — ENTRADA BLOQUEADA',
+    trial_expired_desc: 'Su prueba gratuita ha terminado. Sus datos se conservan. Suscríbase para continuar.',
+    trial_subscribe: 'SUSCRIBIRSE — DESDE 9€/MES →',
+    trial_subscribe_short: 'Suscribirse',
+    sym_description: 'DESCRIPCIÓN DE SÍNTOMAS',
+    sym_intensity: 'INTENSIDAD GENERAL',
+    sym_intensity_sub: 'Sensación general en este momento',
+    sym_absent: 'AUSENTE',
+    sym_intense: 'INTENSO',
+    sym_selected: 'SÍNTOMA(S) REGISTRADO(S)',
+    protocol_title: '🌿 INFORMACIÓN EDUCATIVA',
+    protocol_disclaimer: 'Esta información es exclusivamente educativa. No constituye recomendaciones médicas.',
+    protocol_info: 'INFO',
+    protocol_food: 'ALIMENTACIÓN',
+    protocol_doctor: '→ SU MÉDICO',
+    ai_warning_title: '⚠ ADVERTENCIA SISTEMA IA',
+    ai_warning_desc: 'El análisis IA genera información educativa general. No constituye un diagnóstico médico.',
+    ai_locked_title: '⚡ FUNCIÓN ESENCIAL — 9€/MES',
+    ai_locked_desc: 'El análisis IA educativo está disponible desde el plan Esencial. 7 días de prueba gratuita.',
+    ai_see_plans: 'VER PLANES →',
+    ai_confidence: 'FIABILIDAD DEL ANÁLISIS',
+    ai_launch: '✨ INICIAR ANÁLISIS IA',
+    ai_locked_btn: '🔒 PLAN ESENCIAL REQUERIDO',
+    ai_running: 'ANÁLISIS EN CURSO...',
+    ai_read_bio: 'LECTURA BIOMARCADORES',
+    ai_read_sym: 'ANÁLISIS SÍNTOMAS',
+    ai_cross: 'CRUCE DE DATOS',
+    ai_generate: 'GENERACIÓN DE INSIGHTS',
+    ai_validate: 'VALIDACIÓN SEGURIDAD',
+    ai_result_title: 'ANÁLISIS IA // INFORMACIÓN EDUCATIVA',
+    ai_result_sub: 'NO ES UN DIAGNÓSTICO · NO ES UNA PRESCRIPCIÓN',
+    ai_disclaimer: '⚠ INFORMACIÓN EDUCATIVA ÚNICAMENTE. CONSULTE A SU MÉDICO PARA CUALQUIER DECISIÓN DE SALUD.',
+    ai_relaunch: '🔄 RELANZAR',
+    ai_export: '📄 TXT',
+    ai_pdf: '🖨️ PDF',
+    plan_free: 'DESCUBRIMIENTO',
+    plan_essentiel: 'ESENCIAL',
+    plan_premium: 'PREMIUM',
+    plan_pro: 'PROFESIONAL',
+    plan_current: '✓ PLAN ACTUAL',
+    plan_free_cta: 'CONTINUAR GRATIS',
+    plan_essentiel_cta: '🚀 INICIAR — 7 DÍAS GRATIS',
+    plan_premium_cta: '👑 ACCESO PREMIUM',
+    plan_pro_cta: '🏥 ACCESO PROFESIONAL',
+    plan_trial_days: 'días de prueba restantes',
+    plan_title: 'PLANES JYTALIS',
+    plan_subtitle: '7 días de prueba completa · Sin compromiso · Cancelable en cualquier momento',
+    history_title: 'HISTORIAL DE ANÁLISIS',
+    history_save: '💾 GUARDAR ANÁLISIS ACTUAL',
+    history_empty: 'NINGÚN ANÁLISIS GUARDADO',
+    history_load: 'CARGAR',
+    history_delete: 'DEL',
+    history_markers: 'MARCADORES',
+    legal_title: 'JYTALIS — AVISO LEGAL Y RGPD',
+    legal_medical_warning: 'ADVERTENCIA MÉDICA — IMPORTANTE',
+    legal_medical_text: 'Jytalis es una herramienta de información y educación en biología y salud. No constituye en ningún caso un diagnóstico médico.',
+    legal_emergency: 'En caso de duda sobre su estado de salud, consulte a su médico o llame al servicio de emergencias.',
+    legal_cgu_title: 'CONDICIONES DE USO',
+    legal_rgpd_title: 'PROTECCIÓN DE DATOS — RGPD',
+    legal_rights_title: 'SUS DERECHOS RGPD',
+    legal_sources_title: 'FUENTES CIENTÍFICAS',
+    legal_export_btn: '📄 EXPORTAR MIS DATOS',
+    alert_title: 'ALERTAS PRIORITARIAS',
+    alert_drugs: 'ALERTAS INTERACCIONES MEDICAMENTOSAS',
+    alert_drugs_desc: 'Los siguientes medicamentos pueden influir en algunos marcadores biológicos.',
+    pro_title: 'ESPACIO PROFESIONAL',
+    pro_desc: 'Reservado para médicos, biólogos, nutricionistas y profesionales de la salud.',
+    pro_upgrade: '👑 PASAR AL PLAN PRO — 49€/MES',
+    pro_new_patient: '+ NUEVO PACIENTE',
+    pro_search: 'Buscar un paciente...',
+    pro_patients: 'PACIENTE(S) REGISTRADO(S)',
+    pro_bilans: 'ANÁLISIS',
+    pro_alerts: 'ALERTAS',
+    pro_no_patient: 'NINGÚN PACIENTE — Haga clic en "+ NUEVO PACIENTE" para comenzar',
+    pro_load: 'CARGAR',
+    disclaimer_permanent: 'HERRAMIENTA EDUCATIVA ÚNICAMENTE · SIN DIAGNÓSTICO MÉDICO',
+    lang_label: 'Idioma',
+  },
+
+  en: {
+    nav_dashboard: 'Home',
+    nav_bilan: 'Results',
+    nav_symptoms: 'Symptoms',
+    nav_protocol: 'Advice',
+    nav_analyse: 'AI',
+    app_subtitle: 'EDUCATIONAL BIOLOGICAL TRACKING',
+    app_tagline: 'BIO-INTELLIGENCE · EDUCATIONAL',
+    boot_title: 'JYTALIS BIO-INTELLIGENCE SYSTEM v5.0',
+    boot_init: 'INIT BIOLOGICAL SYSTEM',
+    boot_markers: 'LOADING MARKERS',
+    boot_security: 'SECURITY PROTOCOLS',
+    boot_ai: 'EDUCATIONAL AI ENGINE',
+    boot_rgpd: 'GDPR ENCRYPTION',
+    boot_footer: 'EDUCATIONAL TOOL ONLY · NOT MEDICAL',
+    onboarding_profile: 'INITIAL SETUP // USER PROFILE',
+    onboarding_firstname: 'First name',
+    onboarding_firstname_placeholder: 'What would you like to be called?',
+    onboarding_age: 'Age',
+    onboarding_sex: 'Biological sex',
+    onboarding_male: 'MALE',
+    onboarding_female: 'FEMALE',
+    onboarding_goal: 'Main goal',
+    onboarding_goal_energy: 'ENERGY',
+    onboarding_goal_pain: 'PAIN',
+    onboarding_goal_longevity: 'LONGEVITY',
+    onboarding_goal_sport: 'PERFORMANCE',
+    onboarding_start: 'INITIALIZE SYSTEM →',
+    onboarding_local: 'LOCAL DATA · NO TRANSMISSION',
+    onboarding_s1_title: 'VISUAL BIOMARKERS',
+    onboarding_s1_desc: 'Enter your biological test results. Each marker shows its position on the gauge, relative to medical and functional reference ranges.',
+    onboarding_s2_title: 'EDUCATIONAL INFORMATION',
+    onboarding_s2_desc: 'Jytalis is a health education tool. It provides general information and never constitutes a medical diagnosis.',
+    onboarding_s3_title: 'SYSTEM WARNING',
+    onboarding_s3_desc: 'IMPORTANT: This tool is exclusively educational. Always consult a qualified healthcare professional for the interpretation of your test results.',
+    onboarding_next: 'NEXT',
+    onboarding_access: 'ACCESS SYSTEM →',
+    onboarding_understood: 'I understand — Start',
+    onboarding_back: '← BACK',
+    dashboard_hello: 'Hello',
+    dashboard_title: 'Your biological dashboard',
+    dashboard_plan: 'SUBSCRIBE →',
+    dashboard_completeness: 'Completeness of your panel',
+    dashboard_markers: 'markers · Reliability',
+    dashboard_disclaimer: 'Displayed zones are indicative. They do not constitute a diagnosis. Consult your doctor.',
+    dashboard_systems: 'BIOLOGICAL SYSTEMS // COCKPIT VIEW',
+    dashboard_actions: 'ACTIONS',
+    dashboard_history_title: 'RECENT RESULTS',
+    action_bilan: 'My results',
+    action_symptoms: 'Symptoms',
+    action_drugs: 'Medications',
+    action_protocol: 'Advice',
+    action_ai: 'AI Analysis',
+    action_evolution: 'Evolution',
+    action_history: 'History',
+    action_pdf: 'Medical PDF',
+    action_pro: 'Pro Space',
+    zone_ok: 'REFERENCE',
+    zone_watch: 'WATCH',
+    zone_out: 'OUT OF RANGE',
+    zone_nd: 'NOT ENTERED',
+    zone_ok_short: 'REF',
+    zone_watch_short: 'WCH',
+    zone_out_short: 'OUT',
+    zone_nd_short: 'N/E',
+    bilan_intro: 'Enter your values. The gauge shows your position relative to the functional reference range (green) and the standard lab norm.',
+    bilan_save: '💾 SAVE',
+    bilan_export: '📄 TXT',
+    bilan_pdf: '🖨️ MEDICAL PDF',
+    bilan_evolution: '📈 EVOLUTION',
+    bilan_labo: 'LAB',
+    bilan_fonc: 'FUNC',
+    bilan_not_entered: 'NOT ENTERED',
+    bilan_press: 'Tap to enter',
+    bilan_entered: 'entered',
+    bilan_entered_pl: 'entered',
+    trial_active: 'FREE TRIAL',
+    trial_days_left: 'DAY(S) LEFT · FULL ACCESS',
+    trial_expiring: 'TRIAL EXPIRING',
+    trial_expired_title: '🔒 7-DAY TRIAL EXPIRED — ENTRY BLOCKED',
+    trial_expired_desc: 'Your free trial has ended. Your data is preserved. Subscribe to continue.',
+    trial_subscribe: 'SUBSCRIBE — FROM €9/MONTH →',
+    trial_subscribe_short: 'Subscribe',
+    sym_description: 'SYMPTOM DESCRIPTION',
+    sym_intensity: 'OVERALL INTENSITY',
+    sym_intensity_sub: 'How you feel right now',
+    sym_absent: 'ABSENT',
+    sym_intense: 'INTENSE',
+    sym_selected: 'SYMPTOM(S) RECORDED',
+    protocol_title: '🌿 EDUCATIONAL INFORMATION',
+    protocol_disclaimer: 'This information is exclusively educational. It does not constitute medical recommendations.',
+    protocol_info: 'INFO',
+    protocol_food: 'NUTRITION',
+    protocol_doctor: '→ YOUR DOCTOR',
+    ai_warning_title: '⚠ AI SYSTEM WARNING',
+    ai_warning_desc: 'AI analysis generates general educational information. It does not constitute a medical diagnosis.',
+    ai_locked_title: '⚡ ESSENTIAL FEATURE — €9/MONTH',
+    ai_locked_desc: 'Educational AI analysis is available from the Essential plan. 7-day free trial.',
+    ai_see_plans: 'SEE PLANS →',
+    ai_confidence: 'ANALYSIS RELIABILITY',
+    ai_launch: '✨ LAUNCH AI ANALYSIS',
+    ai_locked_btn: '🔒 ESSENTIAL PLAN REQUIRED',
+    ai_running: 'ANALYSIS IN PROGRESS...',
+    ai_read_bio: 'READING BIOMARKERS',
+    ai_read_sym: 'ANALYSING SYMPTOMS',
+    ai_cross: 'CROSSING DATA',
+    ai_generate: 'GENERATING INSIGHTS',
+    ai_validate: 'SECURITY VALIDATION',
+    ai_result_title: 'AI ANALYSIS // EDUCATIONAL INFORMATION',
+    ai_result_sub: 'NOT A DIAGNOSIS · NOT A PRESCRIPTION',
+    ai_disclaimer: '⚠ EDUCATIONAL INFORMATION ONLY. CONSULT YOUR DOCTOR FOR ANY HEALTH DECISION.',
+    ai_relaunch: '🔄 RELAUNCH',
+    ai_export: '📄 TXT',
+    ai_pdf: '🖨️ PDF',
+    plan_free: 'DISCOVERY',
+    plan_essentiel: 'ESSENTIAL',
+    plan_premium: 'PREMIUM',
+    plan_pro: 'PROFESSIONAL',
+    plan_current: '✓ CURRENT PLAN',
+    plan_free_cta: 'CONTINUE FREE',
+    plan_essentiel_cta: '🚀 START — 7 DAYS FREE',
+    plan_premium_cta: '👑 PREMIUM ACCESS',
+    plan_pro_cta: '🏥 PROFESSIONAL ACCESS',
+    plan_trial_days: 'trial days left',
+    plan_title: 'JYTALIS PLANS',
+    plan_subtitle: '7-day full trial · No commitment · Cancel anytime',
+    history_title: 'RESULTS HISTORY',
+    history_save: '💾 SAVE CURRENT RESULTS',
+    history_empty: 'NO SAVED RESULTS',
+    history_load: 'LOAD',
+    history_delete: 'DEL',
+    history_markers: 'MARKERS',
+    legal_title: 'JYTALIS — LEGAL NOTICE & GDPR',
+    legal_medical_warning: 'MEDICAL WARNING — IMPORTANT',
+    legal_medical_text: 'Jytalis is an information and education tool in biology and health. It does not constitute a medical diagnosis in any way.',
+    legal_emergency: 'If in doubt about your health, consult your doctor or call emergency services.',
+    legal_cgu_title: 'TERMS OF USE',
+    legal_rgpd_title: 'DATA PROTECTION — GDPR',
+    legal_rights_title: 'YOUR GDPR RIGHTS',
+    legal_sources_title: 'SCIENTIFIC SOURCES',
+    legal_export_btn: '📄 EXPORT MY DATA',
+    alert_title: 'PRIORITY ALERTS',
+    alert_drugs: 'DRUG INTERACTION ALERTS',
+    alert_drugs_desc: 'The following medications may influence certain biological markers.',
+    pro_title: 'PROFESSIONAL SPACE',
+    pro_desc: 'Reserved for doctors, biologists, nutritionists and healthcare professionals.',
+    pro_upgrade: '👑 UPGRADE TO PRO — €49/MONTH',
+    pro_new_patient: '+ NEW PATIENT',
+    pro_search: 'Search a patient...',
+    pro_patients: 'REGISTERED PATIENT(S)',
+    pro_bilans: 'RESULTS',
+    pro_alerts: 'ALERTS',
+    pro_no_patient: 'NO PATIENT — Click "+ NEW PATIENT" to start',
+    pro_load: 'LOAD',
+    disclaimer_permanent: 'EDUCATIONAL TOOL ONLY · NO MEDICAL DIAGNOSIS',
+    lang_label: 'Language',
+  },
+
+  de: {
+    nav_dashboard: 'Startseite',
+    nav_bilan: 'Befunde',
+    nav_symptoms: 'Symptome',
+    nav_protocol: 'Ratschläge',
+    nav_analyse: 'KI',
+    app_subtitle: 'BILDUNGSBASIERTES BIOLOGISCHES TRACKING',
+    app_tagline: 'BIO-INTELLIGENZ · BILDUNG',
+    boot_title: 'JYTALIS BIO-INTELLIGENCE SYSTEM v5.0',
+    boot_init: 'INIT BIOLOGISCHES SYSTEM',
+    boot_markers: 'MARKER WERDEN GELADEN',
+    boot_security: 'SICHERHEITSPROTOKOLLE',
+    boot_ai: 'BILDUNGS-KI-MOTOR',
+    boot_rgpd: 'DSGVO-VERSCHLÜSSELUNG',
+    boot_footer: 'NUR BILDUNGSWERKZEUG · KEIN MEDIZINISCHES HILFSMITTEL',
+    onboarding_profile: 'ERSTEINRICHTUNG // BENUTZERPROFIL',
+    onboarding_firstname: 'Vorname',
+    onboarding_firstname_placeholder: 'Wie möchten Sie angesprochen werden?',
+    onboarding_age: 'Alter',
+    onboarding_sex: 'Biologisches Geschlecht',
+    onboarding_male: 'MANN',
+    onboarding_female: 'FRAU',
+    onboarding_goal: 'Hauptziel',
+    onboarding_goal_energy: 'ENERGIE',
+    onboarding_goal_pain: 'SCHMERZEN',
+    onboarding_goal_longevity: 'LANGLEBIGKEIT',
+    onboarding_goal_sport: 'LEISTUNG',
+    onboarding_start: 'SYSTEM INITIALISIEREN →',
+    onboarding_local: 'LOKALE DATEN · KEINE ÜBERTRAGUNG',
+    onboarding_s1_title: 'VISUELLE BIOMARKER',
+    onboarding_s1_desc: 'Geben Sie Ihre biologischen Analyseergebnisse ein. Jeder Marker zeigt seine Position auf der Messskala im Verhältnis zu medizinischen und funktionellen Referenzbereichen.',
+    onboarding_s2_title: 'BILDUNGSINFORMATION',
+    onboarding_s2_desc: 'Jytalis ist ein Gesundheitsbildungswerkzeug. Es liefert allgemeine Informationen und stellt niemals eine medizinische Diagnose dar.',
+    onboarding_s3_title: 'SYSTEMWARNUNG',
+    onboarding_s3_desc: 'WICHTIG: Dieses Werkzeug dient ausschließlich der Bildung. Konsultieren Sie immer einen qualifizierten Gesundheitsexperten für die Interpretation Ihrer Analyseergebnisse.',
+    onboarding_next: 'WEITER',
+    onboarding_access: 'SYSTEM ZUGREIFEN →',
+    onboarding_understood: 'Verstanden — Starten',
+    onboarding_back: '← ZURÜCK',
+    dashboard_hello: 'Hallo',
+    dashboard_title: 'Ihr biologisches Dashboard',
+    dashboard_plan: 'ABONNIEREN →',
+    dashboard_completeness: 'Vollständigkeit Ihrer Analyse',
+    dashboard_markers: 'Marker · Zuverlässigkeit',
+    dashboard_disclaimer: 'Die angezeigten Zonen sind indikativ. Sie stellen keine Diagnose dar. Konsultieren Sie Ihren Arzt.',
+    dashboard_systems: 'BIOLOGISCHE SYSTEME // COCKPIT-ANSICHT',
+    dashboard_actions: 'AKTIONEN',
+    dashboard_history_title: 'LETZTE BEFUNDE',
+    action_bilan: 'Meine Befunde',
+    action_symptoms: 'Symptome',
+    action_drugs: 'Medikamente',
+    action_protocol: 'Ratschläge',
+    action_ai: 'KI-Analyse',
+    action_evolution: 'Verlauf',
+    action_history: 'Verlauf',
+    action_pdf: 'Arzt-PDF',
+    action_pro: 'Pro-Bereich',
+    zone_ok: 'REFERENZ',
+    zone_watch: 'BEOBACHTEN',
+    zone_out: 'AUSSERHALB',
+    zone_nd: 'NICHT EINGEGEBEN',
+    zone_ok_short: 'REF',
+    zone_watch_short: 'BEO',
+    zone_out_short: 'AUS',
+    zone_nd_short: 'N/E',
+    bilan_intro: 'Geben Sie Ihre Werte ein. Die Messskala zeigt Ihre Position im Verhältnis zum funktionellen Referenzbereich (grün) und der Labornorm.',
+    bilan_save: '💾 SPEICHERN',
+    bilan_export: '📄 TXT',
+    bilan_pdf: '🖨️ ARZT-PDF',
+    bilan_evolution: '📈 VERLAUF',
+    bilan_labo: 'LABOR',
+    bilan_fonc: 'FUNK',
+    bilan_not_entered: 'NICHT EINGEGEBEN',
+    bilan_press: 'Tippen zum Eingeben',
+    bilan_entered: 'eingegeben',
+    bilan_entered_pl: 'eingegeben',
+    trial_active: 'KOSTENLOSE TESTVERSION',
+    trial_days_left: 'TAG(E) VERBLEIBEND · VOLLZUGRIFF',
+    trial_expiring: 'TESTVERSION LÄUFT AB',
+    trial_expired_title: '🔒 7-TAGE-TEST ABGELAUFEN — EINGABE GESPERRT',
+    trial_expired_desc: 'Ihre kostenlose Testversion ist abgelaufen. Ihre Daten werden aufbewahrt. Abonnieren Sie, um fortzufahren.',
+    trial_subscribe: 'ABONNIEREN — AB 9€/MONAT →',
+    trial_subscribe_short: 'Abonnieren',
+    sym_description: 'SYMPTOMBESCHREIBUNG',
+    sym_intensity: 'ALLGEMEINE INTENSITÄT',
+    sym_intensity_sub: 'Wie Sie sich gerade fühlen',
+    sym_absent: 'ABWESEND',
+    sym_intense: 'INTENSIV',
+    sym_selected: 'SYMPTOM(E) AUFGEZEICHNET',
+    protocol_title: '🌿 BILDUNGSINFORMATION',
+    protocol_disclaimer: 'Diese Informationen sind ausschließlich für Bildungszwecke. Sie stellen keine medizinischen Empfehlungen dar.',
+    protocol_info: 'INFO',
+    protocol_food: 'ERNÄHRUNG',
+    protocol_doctor: '→ IHR ARZT',
+    ai_warning_title: '⚠ KI-SYSTEMWARNUNG',
+    ai_warning_desc: 'Die KI-Analyse liefert allgemeine Bildungsinformationen. Sie stellt keine medizinische Diagnose dar.',
+    ai_locked_title: '⚡ ESSENTIAL-FUNKTION — 9€/MONAT',
+    ai_locked_desc: 'Bildungs-KI-Analyse ist ab dem Essential-Plan verfügbar. 7-tägige kostenlose Testversion.',
+    ai_see_plans: 'PLÄNE ANSEHEN →',
+    ai_confidence: 'ANALYSE-ZUVERLÄSSIGKEIT',
+    ai_launch: '✨ KI-ANALYSE STARTEN',
+    ai_locked_btn: '🔒 ESSENTIAL-PLAN ERFORDERLICH',
+    ai_running: 'ANALYSE LÄUFT...',
+    ai_read_bio: 'BIOMARKER LESEN',
+    ai_read_sym: 'SYMPTOME ANALYSIEREN',
+    ai_cross: 'DATEN KREUZEN',
+    ai_generate: 'INSIGHTS GENERIEREN',
+    ai_validate: 'SICHERHEITSVALIDIERUNG',
+    ai_result_title: 'KI-ANALYSE // BILDUNGSINFORMATION',
+    ai_result_sub: 'KEINE DIAGNOSE · KEIN REZEPT',
+    ai_disclaimer: '⚠ NUR BILDUNGSINFORMATION. KONSULTIEREN SIE IHREN ARZT FÜR JEDE GESUNDHEITSENTSCHEIDUNG.',
+    ai_relaunch: '🔄 NEU STARTEN',
+    ai_export: '📄 TXT',
+    ai_pdf: '🖨️ PDF',
+    plan_free: 'ENTDECKUNG',
+    plan_essentiel: 'ESSENTIAL',
+    plan_premium: 'PREMIUM',
+    plan_pro: 'PROFESSIONELL',
+    plan_current: '✓ AKTUELLER PLAN',
+    plan_free_cta: 'KOSTENLOS FORTFAHREN',
+    plan_essentiel_cta: '🚀 STARTEN — 7 TAGE KOSTENLOS',
+    plan_premium_cta: '👑 PREMIUM-ZUGANG',
+    plan_pro_cta: '🏥 PROFESSIONELLER ZUGANG',
+    plan_trial_days: 'Testtage verbleibend',
+    plan_title: 'JYTALIS-PLÄNE',
+    plan_subtitle: '7-tägige vollständige Testversion · Keine Verpflichtung · Jederzeit kündbar',
+    history_title: 'BEFUND-VERLAUF',
+    history_save: '💾 AKTUELLEN BEFUND SPEICHERN',
+    history_empty: 'KEINE GESPEICHERTEN BEFUNDE',
+    history_load: 'LADEN',
+    history_delete: 'DEL',
+    history_markers: 'MARKER',
+    legal_title: 'JYTALIS — IMPRESSUM & DSGVO',
+    legal_medical_warning: 'MEDIZINISCHE WARNUNG — WICHTIG',
+    legal_medical_text: 'Jytalis ist ein Informations- und Bildungswerkzeug in Biologie und Gesundheit. Es stellt in keiner Weise eine medizinische Diagnose dar.',
+    legal_emergency: 'Im Zweifel über Ihren Gesundheitszustand wenden Sie sich an Ihren Arzt oder rufen Sie den Notfalldienst an.',
+    legal_cgu_title: 'NUTZUNGSBEDINGUNGEN',
+    legal_rgpd_title: 'DATENSCHUTZ — DSGVO',
+    legal_rights_title: 'IHRE DSGVO-RECHTE',
+    legal_sources_title: 'WISSENSCHAFTLICHE QUELLEN',
+    legal_export_btn: '📄 MEINE DATEN EXPORTIEREN',
+    alert_title: 'PRIORITÄTSWARNUNGEN',
+    alert_drugs: 'MEDIKAMENTENWECHSELWIRKUNGEN',
+    alert_drugs_desc: 'Die folgenden Medikamente können bestimmte biologische Marker beeinflussen.',
+    pro_title: 'PROFESSIONELLER BEREICH',
+    pro_desc: 'Reserviert für Ärzte, Biologen, Ernährungsberater und Gesundheitsfachleute.',
+    pro_upgrade: '👑 AUF PRO UPGRADEN — 49€/MONAT',
+    pro_new_patient: '+ NEUER PATIENT',
+    pro_search: 'Patient suchen...',
+    pro_patients: 'REGISTRIERTER PATIENT(EN)',
+    pro_bilans: 'BEFUNDE',
+    pro_alerts: 'WARNUNGEN',
+    pro_no_patient: 'KEIN PATIENT — Klicken Sie auf "+ NEUER PATIENT" um zu beginnen',
+    pro_load: 'LADEN',
+    disclaimer_permanent: 'NUR BILDUNGSWERKZEUG · KEINE MEDIZINISCHE DIAGNOSE',
+    lang_label: 'Sprache',
+  },
+
+  it: {
+    nav_dashboard: 'Home',
+    nav_bilan: 'Esami',
+    nav_symptoms: 'Sintomi',
+    nav_protocol: 'Consigli',
+    nav_analyse: 'IA',
+    app_subtitle: 'MONITORAGGIO BIOLOGICO EDUCATIVO',
+    app_tagline: 'BIO-INTELLIGENZA · EDUCATIVO',
+    boot_title: 'JYTALIS BIO-INTELLIGENCE SYSTEM v5.0',
+    boot_init: 'INIT SISTEMA BIOLOGICO',
+    boot_markers: 'CARICAMENTO MARCATORI',
+    boot_security: 'PROTOCOLLI DI SICUREZZA',
+    boot_ai: 'MOTORE IA EDUCATIVO',
+    boot_rgpd: 'CRITTOGRAFIA GDPR',
+    boot_footer: 'STRUMENTO EDUCATIVO SOLO · NON MEDICO',
+    onboarding_profile: 'CONFIGURAZIONE INIZIALE // PROFILO UTENTE',
+    onboarding_firstname: 'Nome',
+    onboarding_firstname_placeholder: 'Come desidera essere chiamato/a?',
+    onboarding_age: 'Età',
+    onboarding_sex: 'Sesso biologico',
+    onboarding_male: 'UOMO',
+    onboarding_female: 'DONNA',
+    onboarding_goal: 'Obiettivo principale',
+    onboarding_goal_energy: 'ENERGIA',
+    onboarding_goal_pain: 'DOLORI',
+    onboarding_goal_longevity: 'LONGEVITÀ',
+    onboarding_goal_sport: 'PERFORMANCE',
+    onboarding_start: 'INIZIALIZZARE IL SISTEMA →',
+    onboarding_local: 'DATI LOCALI · NESSUNA TRASMISSIONE',
+    onboarding_s1_title: 'BIOMARCATORI VISIVI',
+    onboarding_s1_desc: 'Inserisca i suoi risultati di analisi biologiche. Ogni marcatore mostra la sua posizione sul misuratore, rispetto ai range medico e funzionale di riferimento.',
+    onboarding_s2_title: 'INFORMAZIONE EDUCATIVA',
+    onboarding_s2_desc: 'Jytalis è uno strumento di educazione alla salute. Fornisce informazioni generali e non costituisce mai una diagnosi medica.',
+    onboarding_s3_title: 'AVVISO DI SISTEMA',
+    onboarding_s3_desc: 'IMPORTANTE: Questo strumento è esclusivamente educativo. Consulti sempre un professionista sanitario qualificato per l'interpretazione dei suoi esami.',
+    onboarding_next: 'AVANTI',
+    onboarding_access: 'ACCEDERE AL SISTEMA →',
+    onboarding_understood: 'Ho capito — Inizia',
+    onboarding_back: '← INDIETRO',
+    dashboard_hello: 'Ciao',
+    dashboard_title: 'Il suo pannello biologico',
+    dashboard_plan: 'ABBONATI →',
+    dashboard_completeness: 'Completezza della sua analisi',
+    dashboard_markers: 'marcatori · Affidabilità',
+    dashboard_disclaimer: 'Le zone mostrate sono indicative. Non costituiscono una diagnosi. Consulti il suo medico.',
+    dashboard_systems: 'SISTEMI BIOLOGICI // VISTA COCKPIT',
+    dashboard_actions: 'AZIONI',
+    dashboard_history_title: 'ULTIMI ESAMI',
+    action_bilan: 'I miei esami',
+    action_symptoms: 'Sintomi',
+    action_drugs: 'Farmaci',
+    action_protocol: 'Consigli',
+    action_ai: 'Analisi IA',
+    action_evolution: 'Evoluzione',
+    action_history: 'Cronologia',
+    action_pdf: 'PDF Medico',
+    action_pro: 'Spazio Pro',
+    zone_ok: 'RIFERIMENTO',
+    zone_watch: 'MONITORARE',
+    zone_out: 'FUORI RANGE',
+    zone_nd: 'NON INSERITO',
+    zone_ok_short: 'RIF',
+    zone_watch_short: 'MON',
+    zone_out_short: 'OUT',
+    zone_nd_short: 'N/I',
+    bilan_intro: 'Inserisca i suoi valori. Il misuratore mostra la sua posizione rispetto al range di riferimento funzionale (verde) e alla norma di laboratorio standard.',
+    bilan_save: '💾 SALVA',
+    bilan_export: '📄 TXT',
+    bilan_pdf: '🖨️ PDF MEDICO',
+    bilan_evolution: '📈 EVOLUZIONE',
+    bilan_labo: 'LAB',
+    bilan_fonc: 'FUNC',
+    bilan_not_entered: 'NON INSERITO',
+    bilan_press: 'Tocca per inserire',
+    bilan_entered: 'inserito',
+    bilan_entered_pl: 'inseriti',
+    trial_active: 'PROVA GRATUITA',
+    trial_days_left: 'GIORNO/I RIMANENTE/I · ACCESSO COMPLETO',
+    trial_expiring: 'PROVA IN SCADENZA',
+    trial_expired_title: '🔒 PROVA DI 7 GIORNI SCADUTA — INSERIMENTO BLOCCATO',
+    trial_expired_desc: 'La sua prova gratuita è terminata. I suoi dati sono conservati. Si abboni per continuare.',
+    trial_subscribe: 'ABBONATI — DA 9€/MESE →',
+    trial_subscribe_short: 'Abbonati',
+    sym_description: 'DESCRIZIONE DEI SINTOMI',
+    sym_intensity: 'INTENSITÀ GENERALE',
+    sym_intensity_sub: 'Come si sente in questo momento',
+    sym_absent: 'ASSENTE',
+    sym_intense: 'INTENSO',
+    sym_selected: 'SINTOMO/I REGISTRATO/I',
+    protocol_title: '🌿 INFORMAZIONE EDUCATIVA',
+    protocol_disclaimer: 'Queste informazioni sono esclusivamente educative. Non costituiscono raccomandazioni mediche.',
+    protocol_info: 'INFO',
+    protocol_food: 'ALIMENTAZIONE',
+    protocol_doctor: '→ IL SUO MEDICO',
+    ai_warning_title: '⚠ AVVISO SISTEMA IA',
+    ai_warning_desc: 'L'analisi IA genera informazioni educative generali. Non costituisce una diagnosi medica.',
+    ai_locked_title: '⚡ FUNZIONALITÀ ESSENTIAL — 9€/MESE',
+    ai_locked_desc: 'L'analisi IA educativa è disponibile dal piano Essential. 7 giorni di prova gratuita.',
+    ai_see_plans: 'VEDI PIANI →',
+    ai_confidence: 'AFFIDABILITÀ DELL'ANALISI',
+    ai_launch: '✨ AVVIA ANALISI IA',
+    ai_locked_btn: '🔒 PIANO ESSENTIAL RICHIESTO',
+    ai_running: 'ANALISI IN CORSO...',
+    ai_read_bio: 'LETTURA BIOMARCATORI',
+    ai_read_sym: 'ANALISI SINTOMI',
+    ai_cross: 'INCROCIO DATI',
+    ai_generate: 'GENERAZIONE INSIGHTS',
+    ai_validate: 'VALIDAZIONE SICUREZZA',
+    ai_result_title: 'ANALISI IA // INFORMAZIONE EDUCATIVA',
+    ai_result_sub: 'NON È UNA DIAGNOSI · NON È UNA PRESCRIZIONE',
+    ai_disclaimer: '⚠ INFORMAZIONE EDUCATIVA SOLO. CONSULTI IL SUO MEDICO PER QUALSIASI DECISIONE SULLA SALUTE.',
+    ai_relaunch: '🔄 RIAVVIA',
+    ai_export: '📄 TXT',
+    ai_pdf: '🖨️ PDF',
+    plan_free: 'SCOPERTA',
+    plan_essentiel: 'ESSENTIAL',
+    plan_premium: 'PREMIUM',
+    plan_pro: 'PROFESSIONALE',
+    plan_current: '✓ PIANO ATTUALE',
+    plan_free_cta: 'CONTINUA GRATIS',
+    plan_essentiel_cta: '🚀 INIZIA — 7 GIORNI GRATIS',
+    plan_premium_cta: '👑 ACCESSO PREMIUM',
+    plan_pro_cta: '🏥 ACCESSO PROFESSIONALE',
+    plan_trial_days: 'giorni di prova rimanenti',
+    plan_title: 'PIANI JYTALIS',
+    plan_subtitle: '7 giorni di prova completa · Senza impegno · Annullabile in qualsiasi momento',
+    history_title: 'CRONOLOGIA ESAMI',
+    history_save: '💾 SALVA ESAME ATTUALE',
+    history_empty: 'NESSUN ESAME SALVATO',
+    history_load: 'CARICA',
+    history_delete: 'DEL',
+    history_markers: 'MARCATORI',
+    legal_title: 'JYTALIS — NOTE LEGALI E GDPR',
+    legal_medical_warning: 'AVVERTENZA MEDICA — IMPORTANTE',
+    legal_medical_text: 'Jytalis è uno strumento di informazione ed educazione in biologia e salute. Non costituisce in alcun modo una diagnosi medica.',
+    legal_emergency: 'In caso di dubbio sul suo stato di salute, consulti il suo medico o chiami il pronto soccorso.',
+    legal_cgu_title: 'CONDIZIONI DI UTILIZZO',
+    legal_rgpd_title: 'PROTEZIONE DEI DATI — GDPR',
+    legal_rights_title: 'I SUOI DIRITTI GDPR',
+    legal_sources_title: 'FONTI SCIENTIFICHE',
+    legal_export_btn: '📄 ESPORTA I MIEI DATI',
+    alert_title: 'AVVISI PRIORITARI',
+    alert_drugs: 'AVVISI INTERAZIONI FARMACOLOGICHE',
+    alert_drugs_desc: 'I seguenti farmaci possono influenzare alcuni marcatori biologici.',
+    pro_title: 'SPAZIO PROFESSIONALE',
+    pro_desc: 'Riservato a medici, biologi, nutrizionisti e professionisti della salute.',
+    pro_upgrade: '👑 PASSA AL PIANO PRO — 49€/MESE',
+    pro_new_patient: '+ NUOVO PAZIENTE',
+    pro_search: 'Cerca un paziente...',
+    pro_patients: 'PAZIENTE/I REGISTRATO/I',
+    pro_bilans: 'ESAMI',
+    pro_alerts: 'AVVISI',
+    pro_no_patient: 'NESSUN PAZIENTE — Clicchi su "+ NUOVO PAZIENTE" per iniziare',
+    pro_load: 'CARICA',
+    disclaimer_permanent: 'STRUMENTO EDUCATIVO SOLO · NESSUNA DIAGNOSI MEDICA',
+    lang_label: 'Lingua',
+  },
+};
+
+// ── DÉTECTION ET GESTION DE LA LANGUE ───────────────────────
+function detectLang(){
+  const saved = lv('lang','');
+  if(saved && I18N[saved]) return saved;
+  const browser = (navigator.language || navigator.userLanguage || 'fr').substring(0,2).toLowerCase();
+  const supported = ['fr','es','en','de','it'];
+  return supported.includes(browser) ? browser : 'fr';
+}
+
+let LANG = detectLang();
+function t(key){ return I18N[LANG]?.[key] || I18N['fr']?.[key] || key; }
+function setLang(l){ LANG=l; sv('lang',l); render(); }
+
+// Sélecteur de langue
+function langSelector(){
+  const langs = [
+    {code:'fr', flag:'🇫🇷', name:'Français'},
+    {code:'es', flag:'🇪🇸', name:'Español'},
+    {code:'en', flag:'🇬🇧', name:'English'},
+    {code:'de', flag:'🇩🇪', name:'Deutsch'},
+    {code:'it', flag:'🇮🇹', name:'Italiano'},
+  ];
+  return langs.map(l=>`<button onclick="setLang('${l.code}')"
+    style="padding:4px 8px;border:1px solid ${LANG===l.code?'var(--cry)':'var(--seam)'};background:${LANG===l.code?'rgba(0,212,255,0.12)':'transparent'};color:${LANG===l.code?'var(--cry)':'var(--t3)'};font-family:var(--mono);font-size:10px;cursor:pointer;border-radius:2px;margin:2px">
+    ${l.flag} ${l.name}
+  </button>`).join('');
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// MODULE MODE — SIMPLE vs EXPERT
+// Simple  : grand public, langage doux, couleurs chaudes
+// Expert  : cockpit futuriste, densité info, professionnel
+// ══════════════════════════════════════════════════════════════
+
+let UIMODE = lv('uimode', ''); // '' = pas encore choisi
+
+function setMode(m){ UIMODE=m; sv('uimode',m); render(); }
+
+// ── ÉCRAN DE CHOIX DU MODE ───────────────────────────────────
+function renderModeChoice(){
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--void);position:relative;z-index:1">
+    <div style="max-width:420px;width:100%">
+
+      <div style="text-align:center;margin-bottom:36px">
+        <div style="font-size:52px;margin-bottom:16px">🧬</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--cry),var(--bio));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px">Jytalis</div>
+        <div style="font-size:15px;color:var(--t2);line-height:1.7">Choisissez votre interface.<br/>Vous pourrez la changer à tout moment.</div>
+      </div>
+
+      <!-- MODE SIMPLE -->
+      <div onclick="setMode('simple')" style="cursor:pointer;border-radius:20px;padding:24px;margin-bottom:14px;border:2px solid rgba(255,159,10,0.3);background:linear-gradient(135deg,rgba(255,159,10,0.08),rgba(255,107,53,0.06));transition:all .25s" onmouseover="this.style.borderColor='rgba(255,159,10,0.6)'" onmouseout="this.style.borderColor='rgba(255,159,10,0.3)'">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <div style="font-size:40px">😊</div>
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#FF9F0A;margin-bottom:4px">Mode Simple</div>
+            <div style="font-size:13px;color:var(--t2)">Pour le grand public</div>
+          </div>
+          <div style="margin-left:auto;width:36px;height:36px;border-radius:50%;background:rgba(255,159,10,0.15);border:2px solid rgba(255,159,10,0.4);display:flex;align-items:center;justify-content:center;font-size:16px">→</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${['🎨 Interface claire et colorée','💬 Langage simple et accessible','📊 Scores faciles à comprendre','🥗 Conseils pratiques au quotidien','⚡ Idéal pour débuter'].map(f=>`<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2)"><span style="color:#FF9F0A">✓</span>${f}</div>`).join('')}
+        </div>
+        <div style="margin-top:16px;padding:10px 16px;background:rgba(255,159,10,0.12);border-radius:12px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:#FF9F0A">
+          Choisir le Mode Simple →
+        </div>
+      </div>
+
+      <!-- MODE EXPERT -->
+      <div onclick="setMode('expert')" style="cursor:pointer;border-radius:20px;padding:24px;margin-bottom:24px;border:2px solid rgba(0,212,255,0.3);background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(155,89,255,0.06));transition:all .25s" onmouseover="this.style.borderColor='rgba(0,212,255,0.6)'" onmouseout="this.style.borderColor='rgba(0,212,255,0.3)'">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <div style="font-size:40px">🚀</div>
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--cry);margin-bottom:4px">Mode Expert</div>
+            <div style="font-size:13px;color:var(--t2)">Pour les professionnels & passionnés</div>
+          </div>
+          <div style="margin-left:auto;width:36px;height:36px;border-radius:50%;background:rgba(0,212,255,0.15);border:2px solid rgba(0,212,255,0.4);display:flex;align-items:center;justify-content:center;font-size:16px">→</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${['🎯 Interface cockpit futuriste','📊 Données biologiques complètes','🧬 63 marqueurs biologiques','🏥 Espace professionnel multi-patients','⚡ Pour les passionnés de santé'].map(f=>`<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2)"><span style="color:var(--cry)">✓</span>${f}</div>`).join('')}
+        </div>
+        <div style="margin-top:16px;padding:10px 16px;background:rgba(0,212,255,0.12);border-radius:12px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--cry)">
+          Choisir le Mode Expert →
+        </div>
+      </div>
+
+      <div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6">
+        Vous pouvez changer de mode à tout moment<br/>dans les paramètres de l'application
+      </div>
+
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// MODE SIMPLE — Interface grand public
+// Couleurs chaudes, langage simple, navigation intuitive
+// ════════════════════════════════════════════════════════════
+
+function renderSimpleDashboard(){
+  const sys = SYS.map(s=>({...s, z:sysZone(s)}));
+  const filled = SYS.flatMap(s=>s.markers).filter(m=>S.values[m.k]).length;
+  const total = SYS.flatMap(s=>s.markers).length;
+  const trial = getTrialInfo();
+  const alerts = getAlerts();
+  const okCount = sys.filter(s=>s.z==='ok'&&s.markers.some(m=>S.values[m.k])).length;
+  const outCount = sys.filter(s=>s.z==='out').length;
+  const watchCount = sys.filter(s=>s.z==='watch').length;
+
+  // Score simplifié en pourcentage
+  const filledSys = sys.filter(s=>s.z!=='nd');
+  const score = filledSys.length ? Math.round((okCount/filledSys.length)*100) : null;
+  const scoreColor = score===null?'#8899BB':score>70?'#00FF87':score>45?'#FF9F0A':'#FF4757';
+  const scoreMsg = score===null?'Commencez à saisir vos résultats':score>70?'Votre bilan est favorable 😊':score>45?'Quelques points à surveiller 🧐':'Bilan à discuter avec votre médecin 👨‍⚕️';
+
+  return `
+  <!-- Bonjour personnalisé -->
+  <div style="padding:24px 20px 16px;background:linear-gradient(135deg,rgba(255,159,10,0.08),rgba(255,107,53,0.05));border-radius:20px;margin-bottom:14px;border:1px solid rgba(255,159,10,0.2)">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px">
+      Bonjour ${S.profile.name||''}  👋
+    </div>
+    <div style="font-size:14px;color:var(--t2)">Voici un résumé de votre santé biologique</div>
+
+    ${score!==null?`
+    <!-- Score visuel simple -->
+    <div style="margin-top:20px;text-align:center">
+      <div style="position:relative;width:120px;height:120px;margin:0 auto 12px">
+        <svg viewBox="0 0 36 36" style="width:120px;height:120px;transform:rotate(-90deg)">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="${scoreColor}" stroke-width="3"
+            stroke-dasharray="${(score/100)*100} 100" stroke-linecap="round"
+            style="filter:drop-shadow(0 0 8px ${scoreColor})"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:${scoreColor};line-height:1">${score}%</div>
+          <div style="font-size:10px;color:var(--t3)">favorable</div>
+        </div>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:${scoreColor}">${scoreMsg}</div>
+    </div>`:
+    `<div style="margin-top:16px;padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;text-align:center">
+      <div style="font-size:13px;color:var(--t2)">Saisissez vos résultats d'analyses pour voir votre bilan</div>
+      <button onclick="simpleGoTab('results')" style="margin-top:10px;padding:10px 20px;border:none;border-radius:10px;background:#FF9F0A;color:#000;font-weight:700;font-size:13px;cursor:pointer">Saisir mes résultats →</button>
+    </div>`}
+  </div>
+
+  <!-- Bannière essai -->
+  ${trial.daysLeft>0&&S.plan==='free'?`<div style="padding:10px 16px;border-radius:12px;margin-bottom:14px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:13px;color:var(--cry)">⏱ Essai gratuit · ${trial.daysLeft} jour${trial.daysLeft>1?'s':''} restant${trial.daysLeft>1?'s':''}</div>
+    <button onclick="simpleGoTab('plans')" style="padding:6px 12px;border:1px solid var(--cry);background:transparent;color:var(--cry);border-radius:8px;font-size:12px;cursor:pointer">Voir les offres</button>
+  </div>`:''}
+
+  <!-- Alertes simplifiées -->
+  ${alerts.filter(a=>a.level==='critical').length>0?`<div style="padding:14px 16px;border-radius:14px;margin-bottom:14px;background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.25)">
+    <div style="font-size:14px;font-weight:700;color:var(--pain);margin-bottom:8px">⚠️ Points importants à voir avec votre médecin</div>
+    ${alerts.filter(a=>a.level==='critical').slice(0,3).map(a=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <span style="font-size:18px">🔴</span>
+      <div>
+        <div style="font-size:13px;font-weight:600">${a.marker}</div>
+        <div style="font-size:12px;color:var(--t2)">${a.msg}</div>
+      </div>
+    </div>`).join('')}
+  </div>`:''}
+
+  <!-- Actions rapides simples -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    ${[
+      {icon:'🧬',label:'Mes résultats',sub:'Saisir mon bilan',tab:'results',color:'#00D4FF'},
+      {icon:'🩺',label:'Mes symptômes',sub:'Ce que je ressens',tab:'symptoms',color:'#9B59FF'},
+      {icon:'✨',label:'Analyse IA',sub:'Interprétation personnalisée',tab:'ai',color:'#FF9F0A'},
+      {icon:'📈',label:'Mon évolution',sub:'Voir ma progression',tab:'evolution',color:'#00FF87'},
+      {icon:'🖨️',label:'PDF Médecin',sub:'Rapport à imprimer',tab:'pdf',color:'#FF6B35'},
+      {icon:'⚙️',label:'Paramètres',sub:'Langue · Mode · Plan',tab:'settings',color:'#8899BB'},
+    ].map(a=>`<button onclick="simpleGoTab('${a.tab}')" style="padding:16px 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);cursor:pointer;text-align:left;transition:all .2s;font-family:inherit" onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'">
+      <div style="font-size:26px;margin-bottom:8px">${a.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:${a.color};margin-bottom:3px">${a.label}</div>
+      <div style="font-size:10px;color:var(--t3)">${a.sub}</div>
+    </button>`).join('')}
+  </div>
+
+  <!-- Résumé systèmes simplifié -->
+  ${filledSys.length>0?`<div style="background:rgba(255,255,255,0.03);border-radius:16px;padding:16px;border:1px solid rgba(255,255,255,0.06)">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px">📊 Vos systèmes biologiques</div>
+    ${sys.filter(s=>s.z!=='nd').map(s=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:20px">${s.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${s.name}</div>
+        <div style="font-size:11px;color:var(--t3)">${s.sub}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;font-weight:700;color:${Z[s.z].c}">${s.z==='ok'?'✅ Bon':s.z==='watch'?'🟡 À surveiller':'🔴 Hors plage'}</div>
+      </div>
+    </div>`).join('')}
+  </div>`:''}`;
+}
+
+// Navigation mode simple
+function renderSimpleNav(){
+  const tabs=[
+    {id:'dashboard',i:'🏠',l:'Accueil'},
+    {id:'results',i:'🧬',l:'Résultats'},
+    {id:'symptoms',i:'🩺',l:'Symptômes'},
+    {id:'ai',i:'✨',l:'Mon IA'},
+    {id:'settings',i:'⚙️',l:'Plus'},
+  ];
+  return `<nav class="nav">${tabs.map(tab=>`
+    <button class="nb${S.simpleTab===tab.id?' act':''}" onclick="simpleGoTab('${tab.id}')">
+      <span class="ni">${tab.i}</span>${tab.l}
+      ${tab.id==='symptoms'&&S.symptoms.length>0?`<div class="nd">${S.symptoms.length}</div>`:''}
+    </button>`).join('')}
+  </nav>`;
+}
+
+// Settings mode simple
+function renderSimpleSettings(){
+  return `
+  <div style="padding:20px;background:rgba(255,255,255,0.03);border-radius:16px;margin-bottom:12px">
+    <div style="font-size:16px;font-weight:700;margin-bottom:16px">⚙️ Paramètres</div>
+
+    <!-- Changer de mode -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--t2)">Interface</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button onclick="setMode('simple')" style="padding:12px;border-radius:12px;border:2px solid ${UIMODE==='simple'?'#FF9F0A':'rgba(255,255,255,0.1)'};background:${UIMODE==='simple'?'rgba(255,159,10,0.1)':'transparent'};cursor:pointer;font-family:inherit">
+          <div style="font-size:20px;margin-bottom:4px">😊</div>
+          <div style="font-size:12px;font-weight:700;color:#FF9F0A">Mode Simple</div>
+          ${UIMODE==='simple'?'<div style="font-size:10px;color:#FF9F0A;margin-top:3px">✓ Actif</div>':''}
+        </button>
+        <button onclick="setMode('expert')" style="padding:12px;border-radius:12px;border:2px solid ${UIMODE==='expert'?'var(--cry)':'rgba(255,255,255,0.1)'};background:${UIMODE==='expert'?'rgba(0,212,255,0.1)':'transparent'};cursor:pointer;font-family:inherit">
+          <div style="font-size:20px;margin-bottom:4px">🚀</div>
+          <div style="font-size:12px;font-weight:700;color:var(--cry)">Mode Expert</div>
+          ${UIMODE==='expert'?'<div style="font-size:10px;color:var(--cry);margin-top:3px">✓ Actif</div>':''}
+        </button>
+      </div>
+    </div>
+
+    <!-- Langue -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--t2)">Langue</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${[{c:'fr',f:'🇫🇷',n:'Français'},{c:'es',f:'🇪🇸',n:'Español'},{c:'en',f:'🇬🇧',n:'English'},{c:'de',f:'🇩🇪',n:'Deutsch'},{c:'it',f:'🇮🇹',n:'Italiano'}].map(l=>`
+        <button onclick="setLang('${l.c}')" style="padding:8px 14px;border-radius:20px;border:1px solid ${LANG===l.c?'var(--cry)':'rgba(255,255,255,0.1)'};background:${LANG===l.c?'rgba(0,212,255,0.1)':'transparent'};cursor:pointer;font-size:13px;font-family:inherit;color:${LANG===l.c?'var(--cry)':'var(--t2)'}">
+          ${l.f} ${l.n}
+        </button>`).join('')}
+      </div>
+    </div>
+
+    <!-- Plan -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--t2)">Mon abonnement</div>
+      <div style="padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.08)">
+        <div style="font-size:15px;font-weight:700;color:${S.plan==='pro'?'var(--gold)':S.plan==='premium'?'var(--pur)':S.plan==='essentiel'?'var(--cry)':'var(--t2)'}">
+          ${S.plan==='pro'?'👑 Plan Professionnel':S.plan==='premium'?'⭐ Plan Premium':S.plan==='essentiel'?'⚡ Plan Essentiel':'🌱 Plan Découverte (Gratuit)'}
+        </div>
+        <button onclick="simpleGoTab('plans')" style="margin-top:10px;padding:8px 16px;border:1px solid rgba(0,212,255,0.3);background:transparent;color:var(--cry);border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit">
+          Voir les offres →
+        </button>
+      </div>
+    </div>
+
+    <!-- Légal -->
+    <div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--t2)">Informations légales</div>
+      <button onclick="goTab('legal')" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--t2);font-size:13px;cursor:pointer;text-align:left;font-family:inherit">
+        📋 Mentions légales & RGPD →
+      </button>
+    </div>
+  </div>`;
+}
+
+function simpleGoTab(tab){
+  if(tab==='pdf'){printReport();return;}
+  if(tab==='plans'){goTab('pricing');return;}
+  if(tab==='evolution'){goTab('evolution');return;}
+  S.simpleTab = tab;
+  render();
+}
+
+// App mode simple complète
+function renderSimpleApp(){
+  const tab = S.simpleTab || 'dashboard';
+
+  // Réutiliser les écrans existants pour résultats, symptômes, IA, évolution
+  const mainContent = {
+    dashboard: renderSimpleDashboard(),
+    results: renderBilan(),
+    symptoms: renderSymptoms(),
+    ai: renderAnalyse(),
+    evolution: renderEvolution(),
+    settings: renderSimpleSettings(),
+  }[tab] || renderSimpleDashboard();
+
+  return `
+    <!-- Header mode simple -->
+    <div style="background:rgba(4,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,159,10,0.2);padding:12px 16px;position:sticky;top:0;z-index:50">
+      <div style="display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto">
+        <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,rgba(255,159,10,0.3),rgba(255,107,53,0.2));border:1px solid rgba(255,159,10,0.4);display:flex;align-items:center;justify-content:center;font-size:17px">🧬</div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;background:linear-gradient(135deg,#FF9F0A,#FF6B35);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Jytalis</div>
+          <div style="font-size:9px;color:var(--t3);letter-spacing:0.08em">SUIVI BIOLOGIQUE · MODE SIMPLE</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <button onclick="setMode('expert')" style="padding:4px 10px;border-radius:20px;border:1px solid rgba(0,212,255,0.3);background:transparent;color:var(--cry);font-size:10px;cursor:pointer;font-family:inherit">🚀 Expert</button>
+          <button onclick="simpleGoTab('plans')" style="padding:4px 10px;border-radius:20px;border:1px solid rgba(255,159,10,0.3);background:transparent;color:#FF9F0A;font-size:10px;cursor:pointer;font-family:inherit">
+            ${S.plan==='pro'?'👑':S.plan==='premium'?'⭐':S.plan==='essentiel'?'⚡':'🌱'}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu -->
+    <div style="max-width:600px;margin:0 auto;padding:14px 14px 90px;position:relative;z-index:1">
+      ${mainContent}
+    </div>
+
+    ${renderSimpleNav()}`;
+}
+
+const SYS=[
+  {id:'vb',  name:'VITAMINES B', icon:'💙', color:'#00D4FF', markers:[
+    {k:'b12',l:'B12',u:'pg/mL',lRef:{min:200,max:900},fRef:{min:500,max:700},
+     ctx:{ok:'Méthylation active. Statut B12 dans la plage de référence fonctionnelle.',watch:'B12 dans les normes standard. Plage fonctionnelle suggère 500–700 pg/mL.',out:'B12 sous la plage de référence. Sujet à discuter avec votre médecin.'},
+     edu:'La B12 contribue au fonctionnement normal du système nerveux et à la formation des globules rouges.',
+     food:'Viandes, poissons (sardines, maquereau), œufs, produits laitiers.',
+     drugs:['Metformine (diabète)','IPP / anti-acides (Oméprazole, Pantoprazole...)','Contraceptifs oraux (pilule)']},
+    {k:'b9',l:'B9 (Folates)',u:'ng/mL',lRef:{min:3,max:20},fRef:{min:8,max:12},
+     ctx:{ok:'Folates dans la plage de référence fonctionnelle.',watch:'Folates dans les normes standard mais sous la plage fonctionnelle.',out:'Folates sous les valeurs de référence — à mentionner à votre médecin.'},
+     edu:'Les folates contribuent à la formation normale des cellules sanguines.',
+     food:'Légumineuses, légumes verts (épinards, brocoli), asperges.',
+     drugs:['Metformine (diabète)','Contraceptifs oraux (pilule)','Methotrexate','Aspirine (long terme)']},
+    {k:'b6',l:'B6 (PLP)',u:'nmol/L',lRef:{min:20,max:200},fRef:{min:40,max:80},
+     ctx:{ok:'Vitamine B6 dans la plage de référence fonctionnelle. Neurotransmetteurs bien soutenus.',watch:'B6 dans les normes standard mais sous la plage fonctionnelle. Peut impacter sérotonine et sommeil.',out:'B6 sous les valeurs de référence — irritabilité et troubles du sommeil possibles.'},
+     edu:'La vitamine B6 contribue au fonctionnement normal du système nerveux et à la régulation hormonale.',
+     food:'Poulet, saumon, banane, noix, graines de tournesol.',
+     drugs:['Contraceptifs oraux (pilule)']},
+    {k:'hcy',l:'Hcy',u:'µmol/L',lRef:{min:0,max:15},fRef:{min:0,max:10},rev:true,
+     ctx:{ok:'Homocystéine dans la plage de référence. Méthylation correcte.',watch:'Légèrement élevée — optimiser B12+B9+B6 pourrait être bénéfique.',out:'Élevée — facteur de risque cardiovasculaire. Bilan médical recommandé.'},
+     edu:'L\'homocystéine est influencée par les apports en vitamines B12, B9 et B6.',
+     food:'Légumes verts, légumineuses, protéines variées.',
+     drugs:['Metformine (diabète)','Contraceptifs oraux (pilule)']},
+    {k:'mma',l:'Acide méthylmalonique',u:'µmol/L',plan:'basique',lRef:{min:0,max:0.4},fRef:{min:0,max:0.27},rev:true,
+     ctx:{ok:'MMA dans la plage de référence. Utilisation cellulaire B12 optimale.',watch:'MMA légèrement élevé — déficit fonctionnel B12 possible malgré B12 sérique normale.',out:'Déficit fonctionnel B12 confirmé. À discuter avec votre médecin.'},
+     edu:'L'acide méthylmalonique est un marqueur plus précis du statut fonctionnel en B12 que la B12 sérique seule.',
+     food:'Voir vitamine B12.',
+     drugs:['Metformine (diabète)']},
+  ]},
+  {id:'vd',  name:'VITAMINES D·A·E', icon:'☀️', color:'#FFD700', markers:[
+    {k:'vitd',l:'D3',u:'ng/mL',lRef:{min:30,max:100},fRef:{min:50,max:80},
+     ctx:{ok:'Vitamine D3 dans la plage de référence fonctionnelle.',watch:'Dans les normes standard mais sous la plage fonctionnelle (50–80 ng/mL).',out:'Déficit D3 — très fréquent en Europe. À discuter avec votre médecin.'},
+     edu:'La D3 contribue au système immunitaire, à la santé osseuse et à l\'absorption du calcium.',
+     food:'Poissons gras (saumon, maquereau), jaune d\'œuf. Synthèse solaire principale.',
+     drugs:['Corticoïdes (cortisone, prednisone...)']},
+    {k:'vita',l:'Vitamine A',u:'µg/dL',plan:'basique',lRef:{min:20,max:80},fRef:{min:30,max:65},
+     ctx:{ok:'Vitamine A dans la plage de référence fonctionnelle.',watch:'A dans les normes mais sous la plage fonctionnelle.',out:'A sous les valeurs de référence — immunité et muqueuses potentiellement impactées.'},
+     edu:'La vitamine A contribue au fonctionnement normal du système immunitaire et au maintien des muqueuses.',
+     food:'Foie de veau, beurre cru, jaune d'œuf, carottes (bêta-carotène converti).',
+     drugs:[]},
+    {k:'vite',l:'Vit.E',u:'mg/L',lRef:{min:5,max:30},fRef:{min:8,max:18},
+     ctx:{ok:'Vitamine E dans la plage de référence.',watch:'Dans les normes mais basse selon la plage fonctionnelle.',out:'Sous les valeurs de référence — stress oxydatif membranaire possible.'},
+     edu:'Antioxydant liposoluble qui contribue à la protection des cellules contre le stress oxydatif.',
+     food:'Oléagineux (amandes, noisettes), huiles végétales, légumes verts.',
+     drugs:[]},
+  ]},
+  {id:'gl',  name:'GLYCÉMIE', icon:'🩸', color:'#FF6B9D', markers:[
+    {k:'glucose',l:'Glycémie',u:'g/L',lRef:{min:0.70,max:1.10},fRef:{min:0.70,max:0.90},
+     ctx:{ok:'Glycémie à jeun dans la plage de référence fonctionnelle.',watch:'Dans les normes médicales. Certaines approches préventives visent < 0.90 g/L.',out:'Hors des valeurs de référence — consultez votre médecin.'},
+     edu:'La glycémie à jeun reflète le taux de sucre sanguin et le métabolisme des glucides.',
+     food:'Fibres (légumes, légumineuses), protéines à chaque repas, réduction des sucres raffinés.',
+     drugs:['Corticoïdes (cortisone, prednisone...)']},
+    {k:'hba1c',l:'HbA1c',u:'%',lRef:{min:4,max:5.7},fRef:{min:4,max:5.4},
+     ctx:{ok:'HbA1c dans la plage de référence.',watch:'Dans les normes. Plage fonctionnelle suggère < 5.4%.',out:'Hors des valeurs de référence — consultez votre médecin.'},
+     edu:'L\'HbA1c reflète la glycémie moyenne des 2-3 derniers mois.',
+     food:'Mêmes principes que pour la glycémie. Activité physique régulière bénéfique.',
+     drugs:[]},
+    {k:'insulin',l:'Insuline à jeun',u:'µUI/mL',plan:'basique',lRef:{min:2,max:25},fRef:{min:2,max:8},
+     ctx:{ok:'Insuline à jeun dans la plage de référence fonctionnelle. Bonne sensibilité insulinique.',watch:'Insuline dans les normes standard. Plage fonctionnelle suggère < 8 µUI/mL.',out:'Insuline élevée — résistance à l'insuline possible. Consultez votre médecin.'},
+     edu:'L'insuline régule la glycémie. Un taux élevé à jeun peut signaler une résistance à l'insuline.',
+     food:'Activité physique régulière, réduction glucides raffinés, jeûne intermittent 16:8.',
+     drugs:[]},
+  ]},
+  {id:'fe',  name:'FER & HÉMATO', icon:'🔴', color:'#FF6B6B', markers:[
+    {k:'ferritin',l:'Ferritine',u:'ng/mL',lRef:{min:12,max:300},fRef:{min:50,max:150},
+     ctx:{ok:'Ferritine dans la plage de référence fonctionnelle.',watch:'Dans les normes. Certains cliniciens recommandent > 50 ng/mL pour les symptômes.',out:'Hors des valeurs de référence — bilan médical recommandé.'},
+     edu:'La ferritine reflète les réserves de fer de l\'organisme.',
+     food:'Fer héminique : viandes rouges, foie. Vitamine C améliore l\'absorption.',
+     drugs:[]},
+    {k:'hemoglobin',l:'Hémoglobine',u:'g/dL',lRef:{min:12,max:17},fRef:{min:13,max:17},
+     ctx:{ok:'Hémoglobine dans la plage de référence.',watch:'Dans le bas de la plage — à mentionner à votre médecin.',out:'Anémie possible — consultez votre médecin.'},
+     edu:'L\'hémoglobine transporte l\'oxygène dans tout l\'organisme.',
+     food:'Alimentation variée incluant protéines animales et végétales.',
+     drugs:[]},
+    {k:'serum_iron',l:'Fer sérique',u:'µg/dL',plan:'basique',lRef:{min:50,max:180},fRef:{min:70,max:160},
+     ctx:{ok:'Fer sérique dans la plage de référence.',watch:'Fer sérique légèrement bas — croiser avec ferritine.',out:'Fer sérique bas — carence ou inflammation possible.'},
+     edu:'Le fer sérique reflète le fer circulant. À interpréter avec ferritine et saturation de la transferrine.',
+     food:'Viandes rouges, abats, légumineuses avec vitamine C.',
+     drugs:[]},
+    {k:'transferrin_sat',l:'Sat. transferrine',u:'%',plan:'basique',lRef:{min:15,max:50},fRef:{min:20,max:40},
+     ctx:{ok:'Saturation transferrine dans la plage de référence.',watch:'Légèrement basse — peut précéder une carence.',out:'Hors plage — bilan martial complet recommandé.'},
+     edu:'Indique le pourcentage de transferrine chargée en fer.',
+     food:'Voir fer sérique.',
+     drugs:[]},
+  ]},
+  {id:'thy', name:'THYROÏDE', icon:'🦋', color:'#2DD4BF', markers:[
+    {k:'tsh',l:'TSH',u:'mUI/L',lRef:{min:0.27,max:4.2},fRef:{min:0.5,max:2.0},
+     ctx:{ok:'TSH dans la plage de référence fonctionnelle (0.5–2.0).',watch:'Dans les normes standard. Certaines approches fonctionnelles visent < 2.0 mUI/L.',out:'Hors des valeurs de référence — consultez votre médecin ou endocrinologue.'},
+     edu:'La TSH stimule la thyroïde. Principal marqueur de la fonction thyroïdienne.',
+     food:'Sélénium (noix du Brésil), iode (poissons, fruits de mer).',
+     drugs:[]},
+    {k:'ft3',l:'T3L',u:'pmol/L',lRef:{min:3.5,max:6.5},fRef:{min:4.0,max:6.0},
+     ctx:{ok:'T3 libre dans la plage de référence fonctionnelle.',watch:'Dans les normes mais dans le bas de la plage fonctionnelle.',out:'Hors des valeurs de référence — interprétation médicale nécessaire.'},
+     edu:'La T3 libre est la forme active des hormones thyroïdiennes.',
+     food:'Sélénium favorise la conversion T4 → T3.',
+     drugs:[]},
+    {k:'ft4',l:'T4 libre',u:'pmol/L',plan:'basique',lRef:{min:12,max:22},fRef:{min:14,max:20},
+     ctx:{ok:'T4 libre dans la plage de référence.',watch:'T4 dans les normes mais dans le bas de la plage fonctionnelle.',out:'T4 hors plage — consultez votre médecin.'},
+     edu:'La T4 libre est l'hormone thyroïdienne principale, convertie en T3 active dans les tissus.',
+     food:'L'iode est indispensable à la synthèse de la T4.',
+     drugs:[]},
+    {k:'anti_tpo',l:'Anti-TPO',u:'UI/mL',plan:'basique',lRef:{min:0,max:34},fRef:{min:0,max:35},rev:true,
+     ctx:{ok:'Pas d'anticorps anti-TPO — pas d'auto-immunité thyroïdienne détectée.',watch:'Anti-TPO légèrement élevés — surveillance annuelle recommandée.',out:'Anti-TPO élevés — thyroïdite de Hashimoto possible. Consultation endocrino.'},
+     edu:'Les anti-TPO sont le marqueur de l'auto-immunité thyroïdienne (Hashimoto).',
+     food:'Sélénium peut réduire les anticorps selon certaines études.',
+     drugs:[]},
+  ]},
+  {id:'cv',  name:'CARDIO', icon:'❤️', color:'#FF9F0A', markers:[
+    {k:'hdl',l:'HDL (bon chol.)',u:'g/L',plan:'basique',lRef:{min:0.40,max:2.0},fRef:{min:0.70,max:2.0},
+     ctx:{ok:'HDL dans la plage de référence. Bon cholestérol cardioprotecteur.',watch:'HDL dans les normes mais légèrement bas. L'activité physique est le principal élévateur.',out:'HDL bas — facteur de risque cardiovasculaire indépendant. Bilan global recommandé.'},
+     edu:'Le HDL transporte le cholestérol excédentaire vers le foie. Un taux élevé est généralement cardioprotecteur.',
+     food:'Poissons gras (oméga-3), huile d'olive, avocats. L'activité physique régulière est le moyen le plus efficace.',
+     drugs:[]},
+    {k:'ldl',l:'LDL',u:'g/L',lRef:{min:0,max:1.60},fRef:{min:0,max:1.0},rev:true,
+     ctx:{ok:'LDL dans la plage de référence.',watch:'Dans les normes. Objectif préventif souvent < 1.0 g/L selon le profil de risque.',out:'Élevé — bilan cardiovasculaire global recommandé avec votre médecin.'},
+     edu:'Le LDL est un facteur de risque cardiovasculaire reconnu, à interpréter globalement.',
+     food:'Fibres solubles (avoine, légumineuses), acides gras oméga-3, huile d\'olive.',
+     drugs:[]},
+    {k:'trigly',l:'TG',u:'g/L',lRef:{min:0,max:1.50},fRef:{min:0,max:0.80},rev:true,
+     ctx:{ok:'Triglycérides dans la plage de référence.',watch:'Dans les normes. Plage fonctionnelle < 0.80 g/L reflète une bonne sensibilité insulinique.',out:'Élevés — réduire sucres, alcool et glucides raffinés. Avis médical.'},
+     edu:'Les triglycérides reflètent principalement les apports en glucides et en alcool.',
+     food:'Réduction des sucres ajoutés, boissons sucrées, alcool. Acides gras oméga-3.',
+     drugs:[]},
+    {k:'crp_hs',l:'CRP',u:'mg/L',lRef:{min:0,max:5},fRef:{min:0,max:1.0},rev:true,
+     ctx:{ok:'CRP dans la plage de référence.',watch:'Dans les normes. Objectif cardioprotecteur souvent < 1 mg/L.',out:'Inflammation détectée — bilan médical pour identifier la cause.'},
+     edu:'La CRP ultrasensible est un marqueur d\'inflammation systémique.',
+     food:'Curcuma, gingembre, oméga-3, légumes et fruits colorés.',
+     drugs:[]},
+  ]},
+  {id:'ren',name:'RÉNAL & URIQUE',icon:'🫘',color:'#60a5fa',markers:[
+    {k:'creatinine',l:'Créatinine',u:'mg/L',plan:'basique',lRef:{min:5,max:13},fRef:{min:6,max:10},
+     ctx:{ok:'Créatinine dans la plage de référence. Filtration rénale normale.',watch:'Légèrement hors plage — croiser avec DFG.',out:'Anomalie rénale possible — consultez votre médecin.'},
+     edu:'La créatinine reflète la filtration rénale. Elle varie selon la masse musculaire.',
+     food:'Bonne hydratation (1.5–2L/j). Modérer les protéines animales si DFG bas.',
+     drugs:[]},
+    {k:'dfg',l:'DFG (filtration)',u:'mL/min',plan:'basique',lRef:{min:60,max:120},fRef:{min:90,max:120},
+     ctx:{ok:'Débit de filtration glomérulaire normal. Fonction rénale optimale.',watch:'DFG légèrement bas — surveiller annuellement, bien s'hydrater.',out:'DFG bas — insuffisance rénale possible. Suivi médical nécessaire.'},
+     edu:'Le DFG mesure la capacité de filtration des reins. < 60 mL/min = insuffisance rénale.',
+     food:'2L d'eau/j minimum. Réduire sel et protéines animales si DFG bas.',
+     drugs:[]},
+    {k:'uric_acid',l:'Acide urique',u:'mg/L',plan:'basique',lRef:{min:30,max:70},fRef:{min:30,max:60},rev:true,
+     ctx:{ok:'Acide urique dans la plage de référence.',watch:'Légèrement élevé — réduire viandes rouges, bière et fructose.',out:'Hyperuricémie — risque de goutte et néphropathie. S'hydrater, bilan médical.'},
+     edu:'L'acide urique est le produit de dégradation des purines. Un taux élevé est associé à la goutte.',
+     food:'Éviter bière, fructose, viandes rouges en excès. Augmenter : eau, cerises.',
+     drugs:[]},
+  ]},
+  {id:'mito',name:'MITOCHONDRIAL', icon:'⚡', color:'#FF5500', markers:[
+    {k:'coq10',l:'CoQ10',u:'µg/mL',lRef:{min:0.4,max:2.0},fRef:{min:0.8,max:1.5},
+     ctx:{ok:'CoQ10 dans la plage de référence fonctionnelle.',watch:'Dans les normes mais sous la plage fonctionnelle.',out:'Sous la plage de référence — à discuter avec votre médecin, surtout si vous prenez des statines.'},
+     edu:'La CoQ10 joue un rôle dans la production d\'énergie cellulaire (ATP).',
+     food:'Sardines, maquereau, foie de bœuf.',
+     drugs:['Statines (cholestérol)']},
+    {k:'glutathion',l:'GSH',u:'µmol/gHb',lRef:{min:3,max:12},fRef:{min:6,max:10},
+     ctx:{ok:'Glutathion dans la plage de référence.',watch:'Dans les normes mais sous la plage fonctionnelle.',out:'Sous les valeurs de référence — stress oxydatif possible.'},
+     edu:'Le glutathion est un antioxydant produit naturellement, impliqué dans la protection cellulaire.',
+     food:'Ail, oignon, brocoli, chou-fleur — précurseurs du glutathion.',
+     drugs:[]},
+    {k:'nad',l:'NAD+',u:'µmol/L',plan:'basique',lRef:{min:10,max:60},fRef:{min:20,max:50},
+     ctx:{ok:'NAD+ dans la plage de référence fonctionnelle. Métabolisme énergétique bien alimenté.',watch:'NAD+ dans les normes mais sous la plage fonctionnelle.',out:'NAD+ bas — dysfonction mitochondriale possible. Fatigue cellulaire.'},
+     edu:'Le NAD+ est un coenzyme central de la production d'énergie cellulaire. Il diminue naturellement avec l'âge.',
+     food:'Précurseurs alimentaires : poulet, champignons (niacine). NMN/NR comme compléments discutables avec médecin.',
+     drugs:[]},
+    {k:'lactate',l:'Lactate',u:'mmol/L',plan:'basique',lRef:{min:0.5,max:4.0},fRef:{min:0.5,max:2.2},rev:true,
+     ctx:{ok:'Lactate dans la plage de référence. Pas de signe de dysfonction mitochondriale au repos.',watch:'Légèrement élevé — vérifier si post-effort ou conditions de prélèvement.',out:'Lactate élevé au repos — dysfonction mitochondriale ou hypoxie possible. Bilan médical.'},
+     edu:'Le lactate est produit lors de l'effort. Élevé au repos, il peut signaler une dysfonction mitochondriale.',
+     food:'CoQ10, vitamine B1, magnésium sont des cofacteurs du métabolisme du lactate.',
+     drugs:[]},
+    {k:'mda',l:'MDA (oxydatif)',u:'µmol/L',plan:'basique',lRef:{min:0,max:4},fRef:{min:0,max:2.0},rev:true,
+     ctx:{ok:'Stress oxydatif minimal. Protection antioxydante efficace.',watch:'Stress oxydatif modéré — augmenter les antioxydants alimentaires.',out:'Stress oxydatif élevé — dommages cellulaires possibles. Protocole antioxydant à discuter.'},
+     edu:'Le MDA (malondialdéhyde) est un marqueur de la peroxydation lipidique et du stress oxydatif.',
+     food:'Baies, légumes colorés, huile d'olive, chocolat noir (>70%).',
+     drugs:[]},
+  ]},
+  {id:'min', name:'MINÉRAUX', icon:'💎', color:'#9955FF', markers:[
+    {k:'magnesium',l:'Mg',u:'mmol/L',lRef:{min:0.65,max:1.10},fRef:{min:0.85,max:1.05},
+     ctx:{ok:'Magnésium dans la plage de référence fonctionnelle.',watch:'Dans les normes mais sous la plage fonctionnelle (0.85–1.05).',out:'Sous les valeurs de référence — déficit très fréquent.'},
+     edu:'Le magnésium est impliqué dans plusieurs centaines de réactions enzymatiques.',
+     food:'Amandes, graines de courge, chocolat noir (>70%), légumineuses.',
+     drugs:['IPP / anti-acides (Oméprazole, Pantoprazole...)','Diurétiques']},
+    {k:'zinc',l:'Zinc',u:'µmol/L',lRef:{min:10,max:22},fRef:{min:11,max:18},
+     ctx:{ok:'Zinc dans la plage de référence.',watch:'Dans les normes mais dans le bas de la plage.',out:'Sous les valeurs de référence — immunité et autres fonctions peuvent être affectées.'},
+     edu:'Le zinc contribue au fonctionnement normal du système immunitaire et à la synthèse de l\'ADN.',
+     food:'Huîtres, viandes rouges, graines de courge.',
+     drugs:['IPP / anti-acides (Oméprazole, Pantoprazole...)','Contraceptifs oraux (pilule)']},
+    {k:'selenium',l:'Se',u:'µg/L',lRef:{min:50,max:150},fRef:{min:80,max:130},
+     ctx:{ok:'Sélénium dans la plage de référence fonctionnelle.',watch:'Dans les normes mais sous la plage fonctionnelle.',out:'Sous les valeurs de référence — thyroïde et immunité peuvent être impactées.'},
+     edu:'Le sélénium contribue au fonctionnement normal du système immunitaire et de la thyroïde.',
+     food:'2 noix du Brésil par jour couvrent généralement les besoins quotidiens.',
+     drugs:[]},
+    {k:'iodine',l:'Iode urinaire',u:'µg/L',plan:'basique',lRef:{min:100,max:299},fRef:{min:100,max:200},
+     ctx:{ok:'Statut iode suffisant. Synthèse des hormones thyroïdiennes bien alimentée.',watch:'Iode légèrement insuffisant — peut réduire la synthèse hormonale thyroïdienne.',out:'Déficit iode — principal facteur d'hypothyroïdie mondiale. Consultez votre médecin.'},
+     edu:'L'iode est indispensable à la synthèse des hormones thyroïdiennes T3 et T4.',
+     food:'Algues (kelp), poissons marins, fruits de mer, sel iodé, œufs.',
+     drugs:[]},
+  ]},
+  {id:'stress',name:'STRESS BIO', icon:'🌀', color:'#FF3355', markers:[
+    {k:'cortisol_m',l:'Cortisol 8h',u:'nmol/L',lRef:{min:171,max:536},fRef:{min:350,max:550},
+     ctx:{ok:'Cortisol matinal dans la plage de référence.',watch:'Cortisol dans les normes mais sous la plage fonctionnelle matinale.',out:'Hors des valeurs de référence — axe HPA à évaluer avec votre médecin.'},
+     edu:'Le cortisol est l\'hormone du stress produite par les glandes surrénales.',
+     food:'Adaptogènes (ashwagandha, rhodiola) peuvent soutenir l\'axe HPA selon certaines études.',
+     drugs:[]},
+    {k:'dhea_s',l:'DHEA-S',u:'µmol/L',plan:'premium',lRef:{min:1,max:12},fRef:{min:3,max:10},
+     ctx:{ok:'DHEA-S dans la plage de référence. Vitalité et résistance au stress bonnes.',watch:'DHEA-S dans les normes mais sous la plage fonctionnelle.',out:'DHEA-S bas — fatigue profonde et baisse immunité possibles. Bilan hormonal.'},
+     edu:'La DHEA-S est une hormone anti-âge produite par les surrénales. Elle diminue naturellement avec l'âge.',
+     food:'Sommeil suffisant et exercice régulier contribuent à maintenir la DHEA.',
+     drugs:[]},
+    {k:'melatonin',l:'Mélatonine',u:'pg/mL',plan:'premium',lRef:{min:10,max:100},fRef:{min:30,max:100},
+     ctx:{ok:'Mélatonine dans la plage de référence. Sommeil et récupération bien soutenus.',watch:'Mélatonine insuffisante — endormissement difficile possible.',out:'Mélatonine très basse — troubles du sommeil chroniques. Consultez votre médecin.'},
+     edu:'La mélatonine est l'hormone du sommeil et un antioxydant mitochondrial.',
+     food:'Cerises acides (source naturelle), noix, obscurité totale la nuit.',
+     drugs:[]},
+  ]},
+];
+  // ══════════════════════════════════════════════════════
+  // GROUPES EXCLUSIFS PLAN PRO — 49€/mois
+  // Médecins · Biologistes · Nutritionnistes
+  // ══════════════════════════════════════════════════════
+
+  {id:'horm',name:'HORMONES',icon:'🦋',color:'#f472b6',markers:[
+    {k:'testosterone',l:'Testostérone totale',u:'nmol/L',plan:'pro',lRef:{min:8,max:35},fRef:{min:15,max:30},
+     ctx:{ok:'Testostérone dans la plage de référence fonctionnelle.',watch:'Testostérone dans les normes mais sous la plage fonctionnelle. Fatigue, libido et masse musculaire peuvent être impactées.',out:'Testostérone hors plage — bilan hormonal complet recommandé.'},
+     edu:'La testostérone est l'hormone androgène principale. Elle influence masse musculaire, libido, énergie, humeur et densité osseuse.',
+     food:'Zinc, vitamine D, graisses saines (oméga-3, cholestérol) sont des précurseurs hormonaux.',
+     drugs:['Corticoïdes (cortisone, prednisone...)']},
+    {k:'estradiol',l:'Estradiol (E2)',u:'pmol/L',plan:'pro',lRef:{min:40,max:350},fRef:{min:100,max:300},
+     ctx:{ok:'Estradiol dans la plage de référence.',watch:'Estradiol légèrement hors de la plage fonctionnelle — contexte clinique à considérer.',out:'Estradiol hors plage — bilan gynécologique ou endocrinologique recommandé.'},
+     edu:'L'estradiol est la principale hormone estrogénique. Elle joue un rôle dans la santé osseuse, cardiovasculaire et la fertilité.',
+     food:'Phytoestrogènes (soja, lin) peuvent moduler légèrement l'estradiol.',
+     drugs:['Contraceptifs oraux (pilule)']},
+    {k:'progesterone',l:'Progestérone',u:'nmol/L',plan:'pro',lRef:{min:0.3,max:2.0},fRef:{min:0.5,max:1.5},
+     ctx:{ok:'Progestérone dans la plage de référence (phase folliculaire).',watch:'Progestérone légèrement basse — à interpréter selon la phase du cycle.',out:'Progestérone hors plage — bilan gynécologique recommandé.'},
+     edu:'La progestérone régule le cycle menstruel et joue un rôle dans la grossesse. Elle a aussi des effets sur le sommeil et l'humeur.',
+     food:'Vitamine B6, zinc et magnésium soutiennent la production de progestérone.',
+     drugs:['Contraceptifs oraux (pilule)']},
+    {k:'fsh',l:'FSH',u:'UI/L',plan:'pro',lRef:{min:1,max:12},fRef:{min:2,max:10},
+     ctx:{ok:'FSH dans la plage de référence.',watch:'FSH légèrement hors de la plage — à interpréter avec LH et contexte clinique.',out:'FSH hors plage — bilan de l'axe gonadotrope recommandé.'},
+     edu:'La FSH (hormone folliculo-stimulante) régule la maturation des follicules ovariens et la spermatogenèse.',
+     food:'Pas d'intervention nutritionnelle directe connue.',
+     drugs:[]},
+    {k:'lh',l:'LH',u:'UI/L',plan:'pro',lRef:{min:1,max:15},fRef:{min:2,max:12},
+     ctx:{ok:'LH dans la plage de référence.',watch:'LH légèrement hors de la plage — à interpréter avec FSH.',out:'LH hors plage — dysfonction de l'axe gonadotrope possible.'},
+     edu:'La LH (hormone lutéinisante) déclenche l'ovulation chez la femme et stimule la production de testostérone chez l'homme.',
+     food:'Pas d'intervention nutritionnelle directe connue.',
+     drugs:[]},
+    {k:'prolactin',l:'Prolactine',u:'mUI/L',plan:'pro',lRef:{min:50,max:500},fRef:{min:50,max:400},rev:false,
+     ctx:{ok:'Prolactine dans la plage de référence.',watch:'Prolactine légèrement élevée — stress, hypothyroïdie ou médicaments à vérifier.',out:'Hyperprolactinémie — bilan IRM hypophysaire et endocrinologique recommandé.'},
+     edu:'La prolactine stimule la lactation. Élevée hors grossesse, elle peut provoquer troubles menstruels, galactorrhée et baisse libido.',
+     food:'Pas d'intervention nutritionnelle directe.',
+     drugs:['Antidépresseurs ISRS']},
+    {k:'igf1',l:'IGF-1',u:'nmol/L',plan:'pro',lRef:{min:10,max:35},fRef:{min:15,max:30},
+     ctx:{ok:'IGF-1 dans la plage de référence. Axe somatotrope normal.',watch:'IGF-1 dans les normes mais sous la plage fonctionnelle — récupération et masse musculaire peuvent être impactées.',out:'IGF-1 hors plage — bilan de l'axe somatotrope recommandé.'},
+     edu:'L'IGF-1 (facteur de croissance insulinomimétique) médie les effets de l'hormone de croissance. Il influence masse musculaire, récupération et longévité.',
+     food:'Sommeil suffisant, exercice intense et protéines adéquates stimulent la production d'IGF-1.',
+     drugs:[]},
+  ]},
+
+  {id:'liver',name:'FOIE & HÉPATIQUE',icon:'🫀',color:'#fb923c',markers:[
+    {k:'asat',l:'ASAT (GOT)',u:'UI/L',plan:'pro',lRef:{min:0,max:40},fRef:{min:0,max:30},rev:true,
+     ctx:{ok:'ASAT dans la plage de référence. Pas de signe de cytolyse hépatique.',watch:'ASAT légèrement élevée — effort physique intense ou légère atteinte hépatique possible.',out:'ASAT élevée — cytolyse hépatique ou musculaire. Bilan médical urgent recommandé.'},
+     edu:'L'ASAT (aspartate aminotransférase) est une enzyme hépatique et musculaire. Élevée, elle signale une destruction cellulaire.',
+     food:'Éviter alcool, paracétamol en excès. Chardon-marie peut soutenir la fonction hépatique.',
+     drugs:['Statines (cholestérol)','Metformine (diabète)']},
+    {k:'alat',l:'ALAT (GPT)',u:'UI/L',plan:'pro',lRef:{min:0,max:40},fRef:{min:0,max:30},rev:true,
+     ctx:{ok:'ALAT dans la plage de référence. Fonction hépatique correcte.',watch:'ALAT légèrement élevée — stéatose hépatique ou atteinte légère possible.',out:'ALAT élevée — cytolyse hépatique. Consultation médicale recommandée.'},
+     edu:'L'ALAT (alanine aminotransférase) est spécifique du foie. C'est le principal marqueur de l'atteinte hépatocellulaire.',
+     food:'Réduire alcool, fructose, ultra-transformés. Vitamine E et café peuvent être hépatoprotecteurs.',
+     drugs:['Statines (cholestérol)']},
+    {k:'ggt',l:'Gamma-GT (GGT)',u:'UI/L',plan:'pro',lRef:{min:0,max:55},fRef:{min:0,max:30},rev:true,
+     ctx:{ok:'GGT dans la plage de référence. Pas de signe de cholestase.',watch:'GGT légèrement élevée — alcool, médicaments ou stéatose hépatique possible.',out:'GGT élevée — bilan hépatique complet recommandé. Alcool, médicaments hépatotoxiques à évaluer.'},
+     edu:'La GGT est un marqueur sensible de l'atteinte hépatique et de la consommation d'alcool. Elle monte aussi avec certains médicaments.',
+     food:'Arrêt ou réduction alcool. Vitamines B (B6, B12) et antioxydants soutiennent la détox hépatique.',
+     drugs:['Statines (cholestérol)','Metformine (diabète)']},
+    {k:'bilirubin',l:'Bilirubine totale',u:'µmol/L',plan:'pro',lRef:{min:0,max:17},fRef:{min:0,max:15},rev:true,
+     ctx:{ok:'Bilirubine dans la plage de référence. Pas d'ictère.',watch:'Bilirubine légèrement élevée — syndrome de Gilbert possible (bénin) ou hémolyse légère.',out:'Bilirubine élevée — ictère, hémolyse ou cholestase. Bilan médical urgent.'},
+     edu:'La bilirubine provient de la dégradation de l'hémoglobine. Élevée, elle provoque l'ictère (jaunisse).',
+     food:'Hydratation suffisante. Pas d'intervention nutritionnelle directe.',
+     drugs:[]},
+    {k:'alp',l:'Phosphatases alcalines',u:'UI/L',plan:'pro',lRef:{min:35,max:105},fRef:{min:40,max:90},
+     ctx:{ok:'Phosphatases alcalines dans la plage de référence.',watch:'ALP légèrement hors plage — à interpréter avec GGT et contexte clinique.',out:'ALP hors plage — pathologie hépatique ou osseuse possible. Bilan médical.'},
+     edu:'Les phosphatases alcalines (ALP) sont présentes dans le foie, les os et les intestins. Elles reflètent une cholestase ou une pathologie osseuse.',
+     food:'Zinc et magnésium sont des cofacteurs des phosphatases alcalines.',
+     drugs:[]},
+  ]},
+
+  {id:'immuno',name:'IMMUNOLOGIE & NFS',icon:'🛡️',color:'#60a5fa',markers:[
+    {k:'wbc',l:'Leucocytes (GB)',u:'G/L',plan:'pro',lRef:{min:4,max:10},fRef:{min:4.5,max:8},
+     ctx:{ok:'Leucocytes dans la plage de référence. Défenses immunitaires normales.',watch:'Légèrement hors de la plage fonctionnelle — à croiser avec la formule leucocytaire.',out:'Hors plage — leucopénie ou hyperleucocytose. Bilan hématologique recommandé.'},
+     edu:'Les leucocytes (globules blancs) sont les cellules de l'immunité. Leur nombre reflète l'état des défenses immunitaires.',
+     food:'Zinc, vitamine C, D et probiotiques soutiennent l'immunité.',
+     drugs:['Corticoïdes (cortisone, prednisone...)']},
+    {k:'lymphocytes',l:'Lymphocytes',u:'G/L',plan:'pro',lRef:{min:1,max:4},fRef:{min:1.2,max:3.5},
+     ctx:{ok:'Lymphocytes dans la plage de référence.',watch:'Légèrement hors plage — à interpréter dans le contexte clinique global.',out:'Lymphopénie ou hyperlymphocytose — bilan immunologique recommandé.'},
+     edu:'Les lymphocytes (T, B, NK) sont les cellules de l'immunité adaptative. Ils produisent les anticorps et détruisent les cellules infectées.',
+     food:'Vitamine D, zinc et sélénium soutiennent la fonction lymphocytaire.',
+     drugs:['Corticoïdes (cortisone, prednisone...)']},
+    {k:'neutrophils',l:'Neutrophiles',u:'G/L',plan:'pro',lRef:{min:1.8,max:7.5},fRef:{min:2,max:6},
+     ctx:{ok:'Neutrophiles dans la plage de référence. Immunité innée correcte.',watch:'Légèrement hors plage — à surveiller selon le contexte.',out:'Neutropénie ou hyperneutrophilie — bilan médical recommandé.'},
+     edu:'Les neutrophiles sont les premières cellules à intervenir lors d'une infection bactérienne. Leur carence expose à des infections graves.',
+     food:'Vitamine B12, B9 et cuivre sont indispensables à leur production.',
+     drugs:[]},
+    {k:'platelets',l:'Plaquettes',u:'G/L',plan:'pro',lRef:{min:150,max:400},fRef:{min:150,max:350},
+     ctx:{ok:'Plaquettes dans la plage de référence. Hémostase normale.',watch:'Légèrement hors de la plage fonctionnelle — à surveiller.',out:'Thrombopénie ou thrombocytose — bilan hématologique urgent recommandé.'},
+     edu:'Les plaquettes jouent un rôle central dans la coagulation sanguine. Leur déficit expose à des hémorragies, leur excès à des thromboses.',
+     food:'Vitamine K2, oméga-3 et vitamine C soutiennent la fonction plaquettaire.',
+     drugs:['Aspirine (long terme)']},
+    {k:'hematocrit',l:'Hématocrite',u:'%',plan:'pro',lRef:{min:36,max:54},fRef:{min:38,max:50},
+     ctx:{ok:'Hématocrite dans la plage de référence.',watch:'Légèrement hors de la plage — à croiser avec hémoglobine et VGM.',out:'Hématocrite hors plage — anémie ou polyglobulie possible. Bilan médical.'},
+     edu:'L'hématocrite représente le pourcentage de globules rouges dans le sang. Il complète l'hémoglobine pour évaluer une anémie.',
+     food:'Fer, B12, B9 sont indispensables à la production des globules rouges.',
+     drugs:[]},
+    {k:'vs',l:'VS (sédimentation)',u:'mm/h',plan:'pro',lRef:{min:0,max:20},fRef:{min:0,max:15},rev:true,
+     ctx:{ok:'VS dans la plage de référence. Pas d'inflammation significative.',watch:'VS légèrement élevée — inflammation légère ou infection possible.',out:'VS élevée — processus inflammatoire, infectieux ou auto-immun. Bilan médical recommandé.'},
+     edu:'La vitesse de sédimentation (VS) est un marqueur non spécifique d'inflammation. Moins précise que la CRP mais utile pour le suivi.',
+     food:'Anti-inflammatoires naturels : oméga-3, curcuma, fruits et légumes colorés.',
+     drugs:[]},
+  ]},
+
+  {id:'cardio_adv',name:'CARDIO AVANCÉ',icon:'🫀',color:'#f43f5e',markers:[
+    {k:'apob',l:'Apolipoprotéine B',u:'g/L',plan:'pro',lRef:{min:0,max:1.3},fRef:{min:0,max:0.9},rev:true,
+     ctx:{ok:'ApoB dans la plage de référence fonctionnelle. Meilleur marqueur cardio que le LDL seul.',watch:'ApoB dans les normes mais sous la plage fonctionnelle optimale.',out:'ApoB élevée — risque cardiovasculaire augmenté. Plus prédictif que le LDL seul.'},
+     edu:'L'ApoB est la protéine portée par toutes les lipoprotéines athérogènes (LDL, VLDL, Lp(a)). C'est le meilleur marqueur de risque cardiovasculaire selon les dernières études.',
+     food:'Réduire sucres, glucides raffinés et graisses trans. Oméga-3, fibres solubles et huile d'olive.',
+     drugs:[]},
+    {k:'lpa',l:'Lipoprotéine (a)',u:'nmol/L',plan:'pro',lRef:{min:0,max:75},fRef:{min:0,max:50},rev:true,
+     ctx:{ok:'Lp(a) dans la plage de référence. Risque génétique cardiovasculaire faible.',watch:'Lp(a) modérément élevée — facteur de risque cardiovasculaire indépendant à surveiller.',out:'Lp(a) élevée — facteur de risque cardiovasculaire génétique majeur. Avis cardiologique recommandé.'},
+     edu:'La Lp(a) est un facteur de risque cardiovasculaire génétique. Son taux est déterminé à 80-90% par les gènes et peu influencé par l'alimentation.',
+     food:'La niacine (B3) à hautes doses peut réduire la Lp(a) (sous supervision médicale).',
+     drugs:[]},
+    {k:'homa_ir',l:'HOMA-IR (calculé)',u:'score',plan:'pro',lRef:{min:0,max:2.5},fRef:{min:0,max:1.5},rev:true,
+     ctx:{ok:'HOMA-IR optimal. Bonne sensibilité insulinique.',watch:'Résistance insulinique légère détectée — agir sur alimentation et activité physique.',out:'Résistance insulinique confirmée — risque métabolique élevé. Bilan diabétologique recommandé.'},
+     edu:'Le HOMA-IR (Homeostasis Model Assessment of Insulin Resistance) est calculé automatiquement : Insuline (µUI/mL) × Glycémie (mmol/L) / 22.5. Meilleur marqueur de résistance insulinique.',
+     food:'Jeûne intermittent, réduction glucides raffinés, activité physique régulière, réduction stress chronique.',
+     drugs:[]},
+  ]},
+
+  {id:'genomics',name:'GÉNOMIQUE',icon:'🧬',color:'#a78bfa',markers:[
+    {k:'mthfr',l:'MTHFR C677T',u:'génotype',plan:'pro',lRef:{min:0,max:0},fRef:{min:0,max:0},
+     ctx:{ok:'Variant MTHFR non détecté ou hétérozygote simple. Méthylation généralement correcte.',watch:'Variant MTHFR hétérozygote. Méthylation légèrement réduite — optimiser B9 sous forme méthylfolate.',out:'Variant MTHFR homozygote (TT). Méthylation significativement réduite — méthylfolate + méthylcobalamine essentiels.'},
+     edu:'Le variant MTHFR C677T réduit l'activité de l'enzyme MTHFR impliquée dans la méthylation. Il affecte la conversion de l'acide folique en méthylfolate actif.',
+     food:'Légumes verts foncés (méthylfolate naturel). Éviter l'acide folique synthétique — utiliser méthylfolate.',
+     drugs:['Methotrexate']},
+    {k:'apoe',l:'APOE (génotype)',u:'allèles',plan:'pro',lRef:{min:0,max:0},fRef:{min:0,max:0},
+     ctx:{ok:'Génotype APOE sans allèle ε4 — risque cardiovasculaire et cognitif standard.',watch:'Un allèle ε4 — risque cardiovasculaire et cognitif modérément augmenté. Vigilance alimentaire renforcée.',out:'Deux allèles ε4 (ε4/ε4) — risque cardiovasculaire et Alzheimer significativement augmenté. Suivi médical rapproché.'},
+     edu:'L'APOE influence le métabolisme des lipides et le risque d'Alzheimer. L'allèle ε4 augmente le LDL et le risque cognitif. L'ε2 est protecteur.',
+     food:'Régime méditerranéen, DHA (oméga-3), antioxydants — particulièrement importants si porteur ε4.',
+     drugs:[]},
+    {k:'comt',l:'COMT Val158Met',u:'génotype',plan:'pro',lRef:{min:0,max:0},fRef:{min:0,max:0},
+     ctx:{ok:'COMT activité normale. Métabolisme dopamine/catécholamines équilibré.',watch:'COMT activité intermédiaire (hétérozygote) — sensibilité modérée au stress.',out:'COMT activité réduite (Met/Met) — dopamine élevée, hypersensibilité au stress. Ou activité augmentée (Val/Val) — dopamine basse, moins de concentration.'},
+     edu:'La COMT dégrade la dopamine, l'adrénaline et l'estradiol. Elle influence la gestion du stress, la cognition et le métabolisme hormonal.',
+     food:'Magnésium (cofacteur COMT). Éviter excès caféine si COMT lente (Met/Met).',
+     drugs:[]},
+    {k:'vdr',l:'VDR (récepteur D3)',u:'génotype',plan:'pro',lRef:{min:0,max:0},fRef:{min:0,max:0},
+     ctx:{ok:'VDR sans variant significatif. Utilisation normale de la vitamine D.',watch:'Variant VDR — absorption ou utilisation de la D3 potentiellement réduite.',out:'Variant VDR impactant — besoins en vitamine D3 probablement plus élevés. Supplémenter davantage.'},
+     edu:'Le récepteur VDR détermine comment vos cellules utilisent la vitamine D. Certains variants nécessitent des apports plus élevés pour atteindre un taux fonctionnel.',
+     food:'Exposition solaire prolongée. Supplémentation D3 plus élevée peut être nécessaire (5000-10000 UI/j).',
+     drugs:[]},
+  ]},
+
+// ── DRUGS DATABASE ────────────────────────────────────────────
+const DRUGS={
+  'Metformine (diabète)':['Vitamine B12','Folates (B9)'],
+  'Statines (cholestérol)':['CoQ10 (important si myalgies)'],
+  'IPP / anti-acides (Oméprazole, Pantoprazole...)':['Vitamine B12','Magnésium','Zinc'],
+  'Contraceptifs oraux (pilule)':['B6','B9 (folates)','B12','Zinc','Magnésium'],
+  'Corticoïdes (cortisone, prednisone...)':['Vitamine D','Zinc','Magnésium'],
+  'Diurétiques':['Magnésium','Potassium','Zinc'],
+  'Antibiotiques (cures répétées)':['Flore intestinale'],
+  'Aspirine (long terme)':['Fer','Folates (B9)'],
+  'Methotrexate':['Folates (B9 — antagoniste direct)'],
+};
+
+// ── SYMPTOM CATEGORIES ────────────────────────────────────────
+const SYMS=[
+  {cat:'NEUROLOGIQUE',col:'#00D4FF',items:['Fourmillements','Décharges électriques','Brouillard mental','Troubles mémoire','Vertiges','Céphalées']},
+  {cat:'DOULEUR',col:'#FF3355',items:['Douleurs musculaires diffuses','Raideur matinale','Douleurs articulaires','Nuque / épaules','Bas du dos','Voûte plantaire']},
+  {cat:'ÉNERGIE',col:'#FF5500',items:['Fatigue persistante','Épuisement effort léger','Manque énergie matin','Coup de fatigue post-repas']},
+  {cat:'THERMORÉGULATION',col:'#FFB830',items:['Pieds/mains chauds la nuit','Frilosité persistante','Sueurs nocturnes','Bouffées de chaleur']},
+  {cat:'DIGESTIF',col:'#00FF9F',items:['Ballonnements','Constipation','Diarrhée','Reflux','Intolérances alimentaires']},
+  {cat:'HUMEUR & SOMMEIL',col:'#9955FF',items:['Anxiété','Insomnie','Irritabilité','Déprime','Palpitations']},
+  {cat:'PEAU & CHEVEUX',col:'#f472b6',items:['Chute cheveux','Ongles cassants','Peau sèche','Cicatrisation lente']},
+];
+
+// ── ZONES ─────────────────────────────────────────────────────
+const Z={
+  ok:   {id:'ok',   label:'REF. FONCTIONNELLE', short:'REF', c:'var(--bio)',   bg:'rgba(0,255,159,0.07)',  dot:'dot-ok',  tag:'tag-ok'},
+  watch:{id:'watch',label:'À SURVEILLER',        short:'SUV', c:'var(--amber)', bg:'rgba(255,159,0,0.07)', dot:'dot-warn',tag:'tag-w'},
+  out:  {id:'out',  label:'HORS PLAGE',          short:'OUT', c:'var(--red)',   bg:'rgba(255,51,85,0.07)', dot:'dot-alert',tag:'tag-b'},
+  nd:   {id:'nd',   label:'NON RENSEIGNÉ',        short:'N/R', c:'var(--t3)',    bg:'rgba(255,255,255,0.02)',dot:'dot-nd',  tag:'tag-nd'},
+};
+
+function getZ(m,raw){
+  if(!raw&&raw!=='0')return 'nd';
+  const v=parseFloat(raw);if(isNaN(v))return 'nd';
+  const f=m.fRef;
+  if(m.rev){if(v<=f.max)return 'ok';if(v<=f.max*1.5)return 'watch';return 'out';}
+  if(v>=f.min&&v<=f.max)return 'ok';
+  if((v>=f.min*0.75&&v<f.min)||(v>f.max&&v<=f.max*1.25))return 'watch';
+  return 'out';
+}
+
+function sysZone(sys){
+  const _trial=getTrialInfo();
+    const _gLocked=_trial.expired&&S.plan==='free'&&sys.markers.every(m=>(m.plan||'free')!=='free');
+    const zones=sys.markers.map(m=>getZ(m,S.values[m.k]));
+  const filled=zones.filter(z=>z!=='nd');
+  if(!filled.length)return 'nd';
+  const order={out:3,watch:2,ok:1,nd:0};
+  return filled.reduce((a,z)=>order[z]>order[a]?z:a,'ok');
+}
+
+function getConf(){
+  const total=SYS.flatMap(s=>s.markers).length;
+  const filled=SYS.flatMap(s=>s.markers).filter(m=>S.values[m.k]).length;
+  const pct=filled/total;
+  if(pct<.1)return{level:'INSUFFISANTE',pct,c:'var(--t3)'};
+  if(pct<.25)return{level:'FAIBLE',pct,c:'var(--amber)'};
+  if(pct<.5)return{level:'MODÉRÉE',pct,c:'var(--cry)'};
+  return{level:'BONNE',pct,c:'var(--bio)'};
+}
+
+// ── GAUGE RENDER ──────────────────────────────────────────────
+function gauge(m){
+  const reqPlan = m.plan || 'free';
+  const planOrder = {free:0, basique:1, premium:2};
+  const locked = (planOrder[S.plan]||0) < (planOrder[reqPlan]||0);
+  const planLabel = {basique:'⚡ ESSENTIEL', premium:'👑 PREMIUM'};
+
+  // ── INPUT SPÉCIAL GÉNOMIQUE (select dropdown) ────────────────
+  if(['mthfr','apoe','comt','vdr'].includes(m.k)){
+    const z=getZ(m,S.values[m.k]);const zd=Z[z];
+    const opts={
+      mthfr:['','CC (normal)','CT (hétérozygote)','TT (homozygote)'],
+      apoe: ['','ε2/ε3 (protecteur)','ε3/ε3 (standard)','ε3/ε4 (risque modéré)','ε4/ε4 (risque élevé)'],
+      comt: ['','Val/Val (rapide)','Val/Met (intermédiaire)','Met/Met (lente)'],
+      vdr:  ['','Normal','Variant hétérozygote','Variant homozygote'],
+    };
+    return `<div class="mk-card">
+      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:4px">${m.l}</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:10px">${m.edu}</div>
+      <select onchange="setVal('${m.k}',this.value)" style="width:100%;padding:10px;background:rgba(0,0,0,0.4);border:1px solid ${z!=='nd'?zd.c+'55':'rgba(0,212,255,0.12)'};border-radius:2px;color:${z!=='nd'?zd.c:'var(--t1)'};font-family:var(--mono);font-size:12px;outline:none;margin-bottom:8px">
+        ${(opts[m.k]||['']).map(o=>`<option value="${o}" ${(S.values[m.k]||'')===o?'selected':''}>${o||'— Sélectionner —'}</option>`).join('')}
+      </select>
+      ${z!=='nd'?`<div style="padding:9px 12px;background:${zd.bg};border-left:2px solid ${zd.c}">
+        <div style="font-family:var(--mono);font-size:9px;color:${zd.c};margin-bottom:4px">${zd.label}</div>
+        <div style="font-size:11px;color:var(--t2);line-height:1.6">${m.ctx[z]||''}</div>
+      </div>`:''}
+    </div>`;
+  }
+
+  // ── HOMA-IR : calcul automatique insuline × glycémie ─────────
+  if(m.k==='homa_ir'){
+    const ins=parseFloat(S.values['insulin']);
+    const glu=parseFloat(S.values['glucose']);
+    const ok2=!isNaN(ins)&&!isNaN(glu);
+    const homaVal=ok2?((ins*glu*5.55)/22.5).toFixed(2):null;
+    if(homaVal)S.values['homa_ir']=homaVal;
+    const z2=homaVal?getZ(m,homaVal):'nd';const zd2=Z[z2];
+    return `<div class="mk-card">
+      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red);margin-bottom:4px">HOMA-IR (auto-calculé)</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:10px">Calculé automatiquement: Insuline × Glycémie × 5.55 / 22.5</div>
+      ${ok2?`<div style="display:flex;align-items:center;gap:14px;padding:12px;background:${zd2?.bg||'rgba(255,255,255,0.03)'};border-left:2px solid ${zd2?.c||'var(--t3)'}">
+        <div style="font-family:var(--mono);font-size:32px;font-weight:700;color:${zd2?.c||'var(--t1)'}">${homaVal}</div>
+        <div>
+          <span class="tag ${zd2?.tag||'tag-nd'}">${zd2?.short||'—'}</span>
+          <div style="font-size:10px;color:var(--t3);margin-top:4px">Optimal &lt;1.5 · Normal &lt;2.5</div>
+        </div>
+      </div>
+      ${z2!=='nd'?`<div style="margin-top:8px;font-size:11px;color:var(--t2);line-height:1.6">${m.ctx[z2]||''}</div>`:''}`
+      :`<div style="padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--seam);font-family:var(--mono);font-size:10px;color:var(--t3)">Renseignez d'abord Insuline (plan Essentiel) et Glycémie pour calculer automatiquement le HOMA-IR</div>`}
+    </div>`;
+  }
+
+  if(locked) return '<div class="mk-card" style="opacity:0.55"><div style="display:flex;align-items:center;gap:10px;padding:10px 0"><div style="flex:1"><div style="font-family:var(--mono);font-size:12px;color:var(--t3)">'+m.l+'</div><div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:3px">'+m.u+'</div></div><div style="text-align:right"><div style="font-family:var(--mono);font-size:10px;color:'+(reqPlan==='premium'?'var(--gold)':'var(--cry)')+';border:1px solid '+(reqPlan==='premium'?'rgba(255,215,0,.3)':'rgba(0,212,255,.3)')+';padding:4px 10px">🔒 '+planLabel[reqPlan]+'</div><button onclick="goTab('pricing')" style="margin-top:6px;background:none;border:none;color:'+(reqPlan==='premium'?'var(--gold)':'var(--cry)')+';font-family:var(--mono);font-size:9px;cursor:pointer;text-decoration:underline">Débloquer →</button></div></div></div>';
+  const z=getZ(m,S.values[m.k]);const zd=Z[z];
+  const v=parseFloat(S.values[m.k]);const has=!isNaN(v)&&S.values[m.k]!=='';
+  const rMin=m.rev?0:m.fRef.min*0.4;
+  const rMax=m.rev?m.fRef.max*2.5:m.fRef.max*1.6;
+  const span=rMax-rMin;
+  const cur=has?Math.max(2,Math.min(97,((v-rMin)/span)*100)):null;
+  const optS=m.rev?0:((m.fRef.min-rMin)/span)*100;
+  const optE=((m.fRef.max-rMin)/span)*100;
+  const optW=optE-optS;
+  const drugHit=(m.drugs||[]).filter(d=>S.drugs.includes(d));
+
+  return `<div class="mk-card">
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:${zd.c}">${m.l}</span>
+          ${z!=='nd'?`<span class="tag ${zd.tag}">${zd.short}</span>`:''}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="mono-sm" style="color:var(--t3);background:rgba(255,255,255,0.03);padding:2px 7px;border:1px solid rgba(255,255,255,0.06)">
+            LABO: ${m.rev?`&lt;${m.lRef.max}`:`${m.lRef.min}–${m.lRef.max}`} ${m.u}
+          </span>
+          <span class="mono-sm" style="color:var(--bio);background:rgba(0,255,159,0.06);padding:2px 7px;border:1px solid rgba(0,255,159,0.15)">
+            FONC: ${m.rev?`&lt;${m.fRef.max}`:`${m.fRef.min}–${m.fRef.max}`} ${m.u}
+          </span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        ${(()=>{const t3=getTrialInfo();const rp3=m.plan||'free';const lk3=t3.expired&&getPlanLevel(S.plan)<getPlanLevel(rp3);if(lk3)return `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div style="width:78px;padding:8px 6px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,51,85,0.3);border-radius:2px;text-align:center;font-family:var(--mono);font-size:13px;color:var(--red)">${S.values[m.k]||'🔒'}</div><button onclick="goTab('pricing')" style="font-family:var(--mono);font-size:8px;color:var(--red);background:none;border:none;cursor:pointer;text-decoration:underline">S abonner</button></div>`;return `<input type="number" class="bio-inp${z!=='nd'?' s-'+({ok:'ok',watch:'w',out:'b'}[z]||''):''}" value="${S.values[m.k]||''}" oninput="setVal('${m.k}',this.value)" placeholder="—"/>`;})()}
+        <span class="mono-sm" style="color:var(--t3)">${m.u}</span>
+      </div>
+    </div>
+
+    <!-- JAUGE -->
+    <div style="margin-bottom:8px;position:relative">
+      <div class="zone-gauge">
+        <div class="zg-ref" style="left:${m.rev?0:optS}%;width:${m.rev?optE:optW}%"></div>
+        ${cur!==null?`<div class="zg-fill" style="width:${cur}%;background:${zd.c}22"></div>`:''}
+      </div>
+      ${cur!==null?`<div class="zg-cursor" style="left:${cur}%;background:${zd.c};box-shadow:0 0 8px ${zd.c}"></div>`:''}
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:8px;font-family:var(--mono);color:var(--t3);position:relative">
+        ${m.rev?`
+          <span style="color:var(--bio)">✓ &lt;${m.fRef.max}</span>
+          <span>~${(m.fRef.max*1.5).toFixed(0)}</span>
+        `:`
+          <span>${(m.fRef.min*.4).toFixed(m.fRef.min<5?1:0)}</span>
+          <span style="position:absolute;left:${optS+(optW/2)}%;transform:translateX(-50%);color:var(--bio)">✓ ${m.fRef.min}–${m.fRef.max}</span>
+          <span>${(m.fRef.max*1.6).toFixed(m.fRef.max<5?1:0)}</span>
+        `}
+      </div>
+    </div>
+
+    <!-- CONTEXTE -->
+    ${has&&z!=='nd'?`
+    <div class="ctx-box" style="background:${zd.bg};color:${zd.c}">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:0.1em;margin-bottom:5px">${zd.label}</div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.65">${m.ctx[z]||''}</div>
+    </div>
+    ${z!=='ok'?`<div style="padding:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);margin-top:6px;border-radius:2px">
+      <div style="font-size:11px;color:var(--t2);line-height:1.65">
+        <span style="color:var(--t1)">ℹ️</span> ${m.edu}
+        <br/><span style="color:var(--bio)">🥗</span> ${m.food}
+      </div>
+    </div>`:''}
+    `:''}
+
+    <!-- DRUG WARNING -->
+    ${drugHit.length>0?`<div style="padding:8px 10px;background:rgba(255,51,85,0.06);border:1px solid rgba(255,51,85,0.2);margin-top:6px;border-radius:2px">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--red);font-weight:700;margin-bottom:3px">⚠ INTERACTION MÉDICAMENTEUSE</div>
+      <div style="font-size:11px;color:var(--t2)">${drugHit.map(d=>`<strong style="color:var(--t1)">${d}</strong>`).join(', ')} peut influencer ce marqueur — informez votre médecin.</div>
+    </div>`:''}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════════════════
+
+// ── BOOT SEQUENCE ─────────────────────────────────────────
+function renderBoot(){
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1">
+    <div style="max-width:380px;width:100%">
+      <div style="text-align:center;margin-bottom:40px">
+        <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.3em;color:var(--cry);margin-bottom:16px;animation:blink 2s ease-in-out infinite">${t("boot_title")}</div>
+        <div style="font-size:56px;margin-bottom:8px">🧬</div>
+        <div style="font-family:var(--mono);font-size:28px;font-weight:700;letter-spacing:0.1em;background:linear-gradient(135deg,var(--cry),var(--bio));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">JYTALIS</div>
+      </div>
+      <div class="cockpit-loading" id="boot-log">
+        <div class="cl-row"><span style="color:var(--cry)">▶</span><span>${t("boot_init")}</span><div class="cl-bar"></div></div>
+        <div class="cl-row"><span style="color:var(--bio)">▶</span><span>${t("boot_markers")}</span><div class="cl-bar" style="animation-delay:.3s"></div></div>
+        <div class="cl-row"><span style="color:var(--amber)">▶</span><span>${t("boot_security")}</span><div class="cl-bar" style="animation-delay:.6s"></div></div>
+        <div class="cl-row"><span style="color:var(--pur)">▶</span><span>${t("boot_ai")}</span><div class="cl-bar" style="animation-delay:.9s"></div></div>
+        <div class="cl-row"><span style="color:var(--bio)">▶</span><span>${t("boot_rgpd")}</span><div class="cl-bar" style="animation-delay:1.2s"></div></div>
+      </div>
+      <div style="text-align:center;margin-top:32px;font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:0.15em">
+        OUTIL ÉDUCATIF UNIQUEMENT · NON MÉDICAL
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── ONBOARDING ────────────────────────────────────────────
+function renderOnboarding(){
+  if(S.step===0) return `
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1">
+    <div style="max-width:400px;width:100%">
+      <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.3em;color:var(--t3);margin-bottom:24px">CONFIGURATION INITIALE // PROFIL OPÉRATEUR</div>
+      <div class="panel panel-corner" style="padding:20px;margin-bottom:12px">
+        <div class="sys-label" style="margin-bottom:16px">Identification</div>
+        <input type="text" value="${S.profile.name}" oninput="S.profile.name=this.value"
+          placeholder="Votre prénom (optionnel)"
+          style="width:100%;padding:11px 14px;background:rgba(0,0,0,0.4);border:1px solid var(--seam);border-radius:2px;color:var(--t1);font-family:var(--mono);font-size:14px;outline:none;margin-bottom:12px;transition:border-color .2s"
+          onfocus="this.style.borderColor='var(--cry)'" onblur="this.style.borderColor='rgba(0,212,255,0.12)'"/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div class="sys-label" style="margin-bottom:8px">Âge</div>
+            <input type="number" value="${S.profile.age}" oninput="S.profile.age=this.value"
+              placeholder="—" style="width:100%;padding:11px;background:rgba(0,0,0,0.4);border:1px solid var(--seam);border-radius:2px;color:var(--cry);font-family:var(--mono);font-size:14px;outline:none;text-align:center"/>
+          </div>
+          <div>
+            <div class="sys-label" style="margin-bottom:8px">Profil biologique</div>
+            <select oninput="S.profile.sex=this.value" style="width:100%;padding:11px;background:rgba(0,0,0,0.4);border:1px solid var(--seam);border-radius:2px;color:var(--t1);font-family:var(--mono);font-size:12px;outline:none">
+              <option value="H" ${S.profile.sex==='H'?'selected':''}>HOMME</option>
+              <option value="F" ${S.profile.sex==='F'?'selected':''}>FEMME</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="padding:18px;margin-bottom:16px">
+        <div class="sys-label" style="margin-bottom:12px">Objectif principal</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${[{id:'energie',l:'ÉNERGIE',i:'⚡'},{id:'douleur',l:'DOULEURS',i:'💊'},{id:'longevite',l:'LONGÉVITÉ',i:'🌿'},{id:'sport',l:'PERFORMANCE',i:'🏃'}].map(o=>`
+          <button onclick="S.profile.goal='${o.id}';render()" style="padding:12px;border:1px solid ${S.profile.goal===o.id?'var(--cry)':'var(--seam)'};background:${S.profile.goal===o.id?'rgba(0,212,255,0.1)':'transparent'};color:${S.profile.goal===o.id?'var(--cry)':'var(--t3)'};cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.1em;border-radius:2px">
+            ${o.i} ${o.l}
+          </button>`).join('')}
+        </div>
+      </div>
+      <button class="btn" onclick="finishProfile()">INITIALISER LE SYSTÈME →</button>
+      <div style="text-align:center;margin-top:14px;font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:0.12em">DONNÉES LOCALES · AUCUNE TRANSMISSION</div>
+    </div>
+  </div>`;
+
+  const steps=[
+    {icon:'📊',title:'BIOMARQUEURS VISUELS',desc:'Saisissez vos analyses biologiques. Chaque marqueur s\'affiche avec sa position sur la jauge, par rapport aux plages médicale et fonctionnelle de référence.',cta:'SUIVANT'},
+    {icon:'📚',title:'INFORMATION ÉDUCATIVE',desc:'Jytalis est un outil d\'éducation en santé. Il fournit des informations générales et ne constitue jamais un diagnostic médical ni une prescription.',cta:'SUIVANT'},
+    {icon:'⚠️',title:'AVERTISSEMENT SYSTÈME',desc:'IMPORTANT : Cet outil est exclusivement éducatif. Consultez toujours un professionnel de santé qualifié pour l\'interprétation de vos analyses et toute décision médicale.',cta:'ACCÉDER AU SYSTÈME →'},
+  ];
+  const s=steps[S.step-1];
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;position:relative;z-index:1">
+    <div style="max-width:400px;width:100%;text-align:center" class="fu">
+      <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.3em;color:var(--cry);margin-bottom:20px;animation:blink 2s infinite">JYTALIS // BRIEFING ${S.step}/3</div>
+      <div style="width:88px;height:88px;border:1px solid var(--seam2);display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 24px;background:rgba(0,212,255,0.05)">${s.icon}</div>
+      <div style="font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:0.08em;margin-bottom:14px">${s.title}</div>
+      <div style="font-size:14px;color:var(--t2);line-height:1.75;margin-bottom:36px">${s.desc}</div>
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:28px">
+        ${[0,1,2,3].map(i=>`<div class="step-dot" style="width:${i===S.step?30:4}px;background:${i===S.step?'var(--cry)':'rgba(0,212,255,0.2)'}"></div>`).join('')}
+      </div>
+      <button class="btn" onclick="next()">${s.cta}</button>
+      <button onclick="prev()" style="margin-top:12px;background:none;border:none;color:var(--t3);font-size:12px;font-family:var(--mono);cursor:pointer;width:100%;padding:8px;letter-spacing:0.1em">← RETOUR</button>
+    </div>
+  </div>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDashboard(){
+  const conf=getConf();
+  const sysList=SYS.map(s=>({...s,z:sysZone(s)}));
+  const counts={ok:0,watch:0,out:0,nd:0};
+  sysList.forEach(s=>counts[s.z]++);
+  const filled=SYS.flatMap(s=>s.markers).filter(m=>S.values[m.k]).length;
+  const total=SYS.flatMap(s=>s.markers).length;
+  const pn=S.profile.name?S.profile.name.toUpperCase():'OPÉRATEUR';
+  const drugW=S.drugs.flatMap(d=>(DRUGS[d]||[]).map(e=>({drug:d,effect:e})));
+
+  // SVG Radar
+  const radarSys=sysList.filter(s=>s.z!=='nd').slice(0,6);
+  const radarAngles=radarSys.map((_,i)=>((i/radarSys.length)*2*Math.PI)-Math.PI/2);
+  const radarR=70;
+  const cx=100,cy=100;
+
+  const radarPath=radarSys.length>2?radarSys.map((s,i)=>{
+    const score=s.z==='ok'?0.85:s.z==='watch'?0.55:0.25;
+    const angle=radarAngles[i];
+    const x=cx+radarR*score*Math.cos(angle);
+    const y=cy+radarR*score*Math.sin(angle);
+    return `${i===0?'M':'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ')+'Z':'';
+
+  const radarGrid=[0.3,0.6,1.0].map(r=>{
+    const pts=Array.from({length:radarSys.length||6},(_,i)=>{
+      const a=((i/(radarSys.length||6))*2*Math.PI)-Math.PI/2;
+      return `${cx+radarR*r*Math.cos(a).toFixed(2)},${cy+radarR*r*Math.sin(a).toFixed(2)}`;
+    });
+    return `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>`;
+  }).join('');
+
+  return `
+  <!-- BANNIÈRE ESSAI GRATUIT -->
+  ${(()=>{
+    const trial = getTrialInfo();
+    if(trial.daysLeft > 0 && S.plan === 'free'){
+      const urgency = trial.daysLeft <= 2;
+      return `<div style="padding:10px 14px;margin-bottom:10px;border:1px solid ${urgency?'rgba(255,51,85,0.4)':'rgba(0,212,255,0.3)'};background:${urgency?'rgba(255,51,85,0.06)':'rgba(0,212,255,0.06)'}">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-family:var(--mono);font-size:10px;font-weight:700;color:${urgency?'var(--red)':'var(--cry)'};letter-spacing:0.1em">
+              ${urgency?'⚠ ESSAI EXPIRANT':'⏱ ESSAI GRATUIT EN COURS'}
+            </div>
+            <div style="font-size:12px;color:var(--t2);margin-top:3px">
+              ${trial.daysLeft} jour${trial.daysLeft>1?'s':''} restant${trial.daysLeft>1?'s':''} · Accès complet à toutes les fonctionnalités
+            </div>
+          </div>
+          <button onclick="goTab('pricing')" style="padding:6px 12px;border:1px solid ${urgency?'var(--red)':'var(--cry)'};background:transparent;color:${urgency?'var(--red)':'var(--cry)'};font-family:var(--mono);font-size:9px;font-weight:700;cursor:pointer;letter-spacing:0.1em;white-space:nowrap">
+            S'ABONNER →
+          </button>
+        </div>
+      </div>`;
+    }
+    if(trial.expired){
+      return `<div style="padding:12px 14px;margin-bottom:10px;border:2px solid rgba(255,51,85,0.5);background:rgba(255,51,85,0.08)">
+        <div style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--red);letter-spacing:0.1em;margin-bottom:6px">⚠ ESSAI EXPIRÉ</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:10px">Votre essai gratuit est terminé. Choisissez un abonnement pour continuer.</div>
+        <button onclick="goTab('pricing')" class="btn" style="border-color:var(--red);color:var(--red);background:rgba(255,51,85,0.1)">CHOISIR UN ABONNEMENT →</button>
+      </div>`;
+    }
+    return '';
+  })()}
+
+  <!-- STATUS BAR -->
+  <div class="panel fu" style="padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+    <div><div class="dot ${conf.pct<.1?'dot-nd':conf.pct<.25?'dot-warn':'dot-ok'}" style="width:8px;height:8px;border-radius:50%"></div></div>
+    <div style="flex:1">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:0.15em;color:var(--cry)">BIO-INTELLIGENCE SYSTEM // ${pn}</div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px;letter-spacing:0.1em">FIABILITÉ ANALYSE: ${conf.level} (${(conf.pct*100).toFixed(0)}% — ${filled}/${total} MARQUEURS)</div>
+    </div>
+    <button onclick="goTab('pricing')" style="padding:4px 10px;border:1px solid ${S.plan==='pro'?'rgba(255,215,0,.4)':S.plan==='premium'?'rgba(153,85,255,.4)':S.plan==='essentiel'?'rgba(0,212,255,.4)':'var(--seam)'};background:transparent;color:${S.plan==='pro'?'var(--gold)':S.plan==='premium'?'var(--pur)':S.plan==='essentiel'?'var(--cry)':'var(--t3)'};font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:0.1em;cursor:pointer">
+      ${S.plan==='basique'?'⚡ ESS':'🌱 FREE'}
+    </button>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div style="background:rgba(255,159,0,0.06);border:1px solid rgba(255,159,0,0.2);padding:10px 13px;margin-bottom:10px;border-radius:2px">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--amber);letter-spacing:0.1em;margin-bottom:3px">⚠ AVERTISSEMENT SYSTÈME</div>
+    <div style="font-size:11px;color:var(--t2);line-height:1.6">Indicateurs éducatifs basés sur les données saisies. Ne constituent pas un diagnostic médical. Consultez toujours votre médecin.</div>
+  </div>
+
+  <!-- COCKPIT HEX GRID -->
+  <div class="sys-label" style="margin-bottom:8px;padding:0 2px">SYSTÈMES BIOLOGIQUES // VUE COCKPIT</div>
+  <div class="hex-grid" style="margin-bottom:10px">
+    ${sysList.map(s=>`
+    <div class="hex-cell ${s.z}" onclick="goTab('bilan');setTimeout(()=>{toggleGroup('${s.id}')},100)">
+      <div class="hex-icon">${s.icon}</div>
+      <div class="hex-name" style="color:${Z[s.z].c}">${s.name}</div>
+      <div class="hex-status" style="color:${Z[s.z].c}">${Z[s.z].short}</div>
+      ${s.z!=='nd'?`<div class="dot ${Z[s.z].dot}" style="position:absolute;top:8px;right:8px"></div>`:''}
+    </div>`).join('')}
+  </div>
+
+  <!-- RADAR + STATS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+    <!-- Radar -->
+    <div class="panel panel-corner" style="padding:12px;display:flex;align-items:center;justify-content:center">
+      ${radarSys.length>2?`<svg viewBox="0 0 200 200" style="width:100%;max-width:160px">
+        ${radarGrid}
+        ${radarSys.map((s,i)=>{
+          const a=radarAngles[i];
+          const x=cx+radarR*Math.cos(a);const y=cy+radarR*Math.sin(a);
+          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+          <text x="${(cx+(radarR+14)*Math.cos(a)).toFixed(1)}" y="${(cy+(radarR+14)*Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="7" fill="${Z[s.z].c}" font-family="Space Mono">${s.icon}</text>`;
+        }).join('')}
+        ${radarPath?`<path d="${radarPath}" fill="rgba(0,212,255,0.1)" stroke="var(--cry)" stroke-width="1.5"/>`:''}
+        <circle cx="${cx}" cy="${cy}" r="3" fill="var(--cry)"/>
+      </svg>`:`<div style="font-family:var(--mono);font-size:9px;color:var(--t3);text-align:center;padding:20px">SAISIR DES<br/>DONNÉES<br/>POUR RADAR</div>`}
+    </div>
+    <!-- Stats -->
+    <div class="panel" style="padding:14px">
+      <div class="sys-label" style="margin-bottom:12px">STATUTS</div>
+      ${Object.entries({ok:'REF.',watch:'SURV.',out:'HORS'}).map(([z,l])=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="dot ${Z[z].dot}"></div>
+        <div style="font-family:var(--mono);font-size:9px;color:${Z[z].c};flex:1;letter-spacing:0.08em">${l}</div>
+        <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:${Z[z].c}">${counts[z]}</div>
+      </div>`).join('')}
+      <div style="border-top:1px solid var(--seam);padding-top:8px;margin-top:4px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="dot dot-nd"></div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--t3);flex:1">N/R</div>
+          <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--t3)">${counts.nd}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRUG ALERTS -->
+  ${drugW.length>0?`<div class="panel alert" style="padding:14px;margin-bottom:10px">
+    <div style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:0.15em;color:var(--red);margin-bottom:10px">⚠ ALERTES INTERACTIONS MÉDICAMENTEUSES</div>
+    ${S.drugs.map(d=>`<div style="margin-bottom:8px;padding:8px 10px;background:rgba(255,51,85,0.05);border-left:2px solid var(--red)">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--t1);font-weight:700;margin-bottom:4px">${d}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${(DRUGS[d]||[]).map(e=>`<span class="tag tag-b">${e}</span>`).join('')}</div>
+    </div>`).join('')}
+    <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:8px;line-height:1.6">Informez votre médecin et pharmacien de ces interactions potentielles.</div>
+  </div>`:''}
+
+  <!-- HISTORY QUICK -->
+  ${S.history.length>0?`<div class="panel" style="padding:14px;margin-bottom:10px">
+    <div class="sys-label" style="margin-bottom:10px">DERNIERS BILANS</div>
+    ${S.history.slice(-2).reverse().map(h=>`<div class="hc" style="padding:10px 12px">
+      <div class="dot ${Z[h.dominant||'nd'].dot}"></div>
+      <div style="flex:1">
+        <div style="font-family:var(--mono);font-size:11px;font-weight:700">${h.date}</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:2px">${h.markers} MARQUEURS · ${Z[h.dominant||'nd'].short}</div>
+      </div>
+      <button onclick="loadBilan('${h.id}')" class="btn-ghost" style="font-size:9px;padding:6px 10px">${t('history_load')}</button>
+    </div>`).join('')}
+  </div>`:''}`;
+}
+
+function renderBilan(){
+  return `
+  \${(()=>{
+    const _t=getTrialInfo();
+    if(_t.expired&&S.plan==='free') return '<div style="padding:12px 14px;margin-bottom:10px;border:2px solid rgba(255,51,85,0.5);background:rgba(255,51,85,0.07)"><div style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--red);letter-spacing:0.12em;margin-bottom:6px">🔒 ESSAI DE 7 JOURS EXPIRÉ — SAISIE BLOQUÉE</div><div style="font-size:12px;color:rgba(136,153,187,1);margin-bottom:10px;line-height:1.6">Votre essai gratuit est terminé. Vos données sont conservées. Abonnez-vous pour continuer à utiliser Jytalis.</div><button onclick=\'goTab(\"pricing\")\' style=\"padding:10px 14px;border:1px solid rgba(0,212,255,0.4);background:rgba(0,212,255,0.08);color:rgba(0,212,255,1);font-family:Space Mono,monospace;font-size:10px;cursor:pointer;width:100%;letter-spacing:0.1em\">S\'ABONNER — À PARTIR DE 9€/MOIS →</button></div>';
+    if(_t.daysLeft>0&&S.plan==='free') return '<div style=\"padding:8px 14px;margin-bottom:10px;border:1px solid rgba(0,212,255,0.3);background:rgba(0,212,255,0.05);font-family:Space Mono,monospace;font-size:9px;color:rgba(0,212,255,1);letter-spacing:0.1em\">⏱ ESSAI GRATUIT · '+_t.daysLeft+' JOUR'+(_t.daysLeft>1?'S':'')+' RESTANT'+(_t.daysLeft>1?'S':'')+' · ACCÈS COMPLET</div>';
+    return '';
+  })()}
+<div class="panel" style="padding:14px;margin-bottom:10px;border-color:rgba(0,212,255,0.2)">
+    <div style="font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:12px">
+      Saisissez vos valeurs. La jauge indique votre position par rapport à la <span style="color:var(--bio)">plage de référence fonctionnelle</span> (vert) et à la norme de laboratoire standard.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-ghost" onclick="saveBilan()">${t('bilan_save')}</button>
+      <button class="btn-ghost" onclick="exportTxt()" style="border-color:rgba(255,85,0,0.3);color:var(--mito)">${t('bilan_export')}</button>
+      <button class="btn-ghost" onclick="printReport()" style="border-color:rgba(255,215,0,0.3);color:var(--gold)">${t('bilan_pdf')}</button>
+      <button class="btn-ghost" onclick="goTab('evolution')" style="border-color:rgba(0,255,159,0.3);color:var(--bio)">${t('bilan_evolution')}</button>
+    </div>
+  </div>
+  ${SYS.map(sys=>{
+    const z=sysZone(sys);const zd=Z[z];
+    const filled=sys.markers.filter(m=>S.values[m.k]).length;
+    const open=S.openGroup===sys.id;
+    return `<div class="panel ${open?'active':''}" style="margin-bottom:8px;overflow:hidden;${open?`border-color:${sys.color}44`:''}">
+      <button class="ac-hdr" onclick="toggleGroup('${sys.id}')">
+        <span style="font-size:20px">${sys.icon}</span>
+        <div style="flex:1">
+          <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:${sys.color};letter-spacing:0.08em">${sys.name}</div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:2px;letter-spacing:0.08em">
+            ${filled===0?'NON RENSEIGNÉ':`${filled}/${sys.markers.length} SAISI${filled>1?'S':''}`}
+            ${z!=='nd'?`· <span style="color:${zd.c}">${zd.short}</span>`:''}
+          </div>
+        </div>
+        <div class="dot ${zd.dot}" style="margin-right:8px"></div>
+        <span class="ac-arr${open?' op':''}">▼</span>
+      </button>
+      ${open?`<div style="padding:2px 16px 16px;border-top:1px solid rgba(0,212,255,0.08)">
+        ${sys.markers.map(m=>gauge(m)).join('')}
+      </div>`:''}
+    </div>`;}).join('')}`;
+}
+
+function renderSymptoms(){
+  const cols=['#00FF9F','#55FF99','#AAFF55','#FFE055','#FFB830','#FF8844','#FF5500','#FF3344','#DD2233','#AA1122'];
+  const col=S.intensity>0?cols[S.intensity-1]:'var(--t3)';
+  return `
+  <div class="panel" style="padding:14px;margin-bottom:10px">
+    <div class="sys-label" style="margin-bottom:10px">DESCRIPTION SYMPTÔMES</div>
+    <textarea oninput="S.freeText=this.value" placeholder="Décrivez vos symptômes : localisation, moment, déclencheurs, durée...">${S.freeText}</textarea>
+  </div>
+  <div class="panel" style="padding:14px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <div class="sys-label">INTENSITÉ GÉNÉRALE</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:2px">Ressenti global en ce moment</div>
+      </div>
+      <div style="font-family:var(--mono);font-size:32px;font-weight:700;color:${col};line-height:1">${S.intensity>0?S.intensity:'—'}<span style="font-size:12px;color:var(--t3)">/10</span></div>
+    </div>
+    <input type="range" min="0" max="10" value="${S.intensity}" oninput="S.intensity=+this.value;render()"/>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:8px;color:var(--t3)">
+      <span>ABSENT</span><span>INTENSE</span>
+    </div>
+  </div>
+  ${S.symptoms.length>0?`<div class="panel" style="padding:14px;margin-bottom:10px;border-color:rgba(0,212,255,0.2);background:rgba(0,212,255,0.04)">
+    <div class="sys-label" style="color:var(--cry);margin-bottom:8px">${S.symptoms.length} SYMPTÔME${S.symptoms.length>1?'S':''} ENREGISTRÉ${S.symptoms.length>1?'S':''}</div>
+    <div>${S.symptoms.map(s=>`<span class="tag tag-cry" style="margin:2px;font-size:9px">${s}</span>`).join('')}</div>
+  </div>`:''}
+  ${SYMS.map((cat,ci)=>`<div class="panel" style="padding:14px;margin-bottom:8px">
+    <div class="sys-label" style="color:${cat.col};margin-bottom:10px">${cat.cat}</div>
+    <div>${cat.items.map(s=>`<span class="stag${S.symptoms.includes(s)?' on':''}" onclick="toggleSym('${s}')">${S.symptoms.includes(s)?'✓ ':''}${s}</span>`).join('')}</div>
+  </div>`).join('')}`;
+}
+
+function renderDrugs(){
+  return `
+  <div class="panel alert" style="padding:14px;margin-bottom:10px">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--red);font-weight:700;margin-bottom:8px">⚠ INTERACTIONS MÉDICAMENTEUSES</div>
+    <div style="font-size:12px;color:var(--t2);line-height:1.7">Certains médicaments peuvent influencer l'absorption de nutriments. Informations éducatives — discutez avec votre médecin ou pharmacien.</div>
+  </div>
+  <div class="panel" style="padding:14px;margin-bottom:10px">
+    <div class="sys-label" style="margin-bottom:14px">SÉLECTION TRAITEMENTS</div>
+    ${Object.keys(DRUGS).map(d=>`<div class="drug-row${S.drugs.includes(d)?' on':''}" onclick="toggleDrug('${d}')">
+      <div class="drug-chk">${S.drugs.includes(d)?'✓':''}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:${S.drugs.includes(d)?'var(--t1)':'var(--t2)'}">${d}</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:3px">${(DRUGS[d]||[]).join(' · ')}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  ${S.drugs.length>0?`<div class="panel alert" style="padding:14px">
+    <div class="sys-label" style="color:var(--red);margin-bottom:12px">DÉPLETIONS DÉTECTÉES</div>
+    ${S.drugs.map(d=>`<div style="margin-bottom:10px;padding:10px;background:rgba(255,51,85,0.05);border-left:2px solid var(--red)">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--t1);font-weight:700;margin-bottom:5px">${d}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${(DRUGS[d]||[]).map(e=>`<span class="tag tag-b">${e}</span>`).join('')}</div>
+    </div>`).join('')}
+    <div style="font-family:var(--mono);font-size:9px;color:var(--t3);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,51,85,0.2)">INFORMATION ÉDUCATIVE UNIQUEMENT · CONSULTEZ VOTRE MÉDECIN OU PHARMACIEN</div>
+  </div>`:''}`;
+}
+
+function renderProtocol(){
+  const recs=[];
+  const v=S.values,sy=S.symptoms;
+  if(!v.vitd||parseFloat(v.vitd)<50) recs.push({pri:'🔴',cat:'VITAMINE D',col:'var(--gold)',edu:'La vitamine D contribue au fonctionnement du système immunitaire et à la santé osseuse.',food:'Poissons gras (saumon, maquereau), jaune d\'œuf. Exposition solaire recommandée (15–30 min/j).',pro:'Votre médecin peut prescrire une supplémentation adaptée après bilan — les besoins varient.'});
+  if(!v.b12||parseFloat(v.b12)<500||S.drugs.includes('Metformine (diabète)')) recs.push({pri:'🟡',cat:'VITAMINE B12',col:'var(--cry)',edu:'La B12 contribue au fonctionnement normal du système nerveux et à la formation des globules rouges.',food:'Produits d\'origine animale : foie, sardines, œufs, produits laitiers.',pro:'Parlez de votre taux de B12 à votre médecin, surtout si végétalien ou sous Metformine.'});
+  if(!v.magnesium||parseFloat(v.magnesium)<0.85||sy.some(s=>['Fourmillements','Insomnie','Anxiété','Palpitations'].includes(s))) recs.push({pri:'🟡',cat:'MAGNÉSIUM',col:'var(--pur)',edu:'Le magnésium est impliqué dans de nombreuses réactions enzymatiques.',food:'Amandes, graines de courge, chocolat noir (>70%), légumineuses.',pro:'Votre médecin ou pharmacien peut vous conseiller sur la forme adaptée.'});
+  if(S.drugs.includes('Statines (cholestérol)')) recs.push({pri:'🔴',cat:'COQ10 (STATINES)',col:'var(--mito)',edu:'Les statines réduisent la production naturelle de CoQ10, impliquée dans la production d\'énergie cellulaire.',food:'Sardines, maquereau, foie de bœuf contiennent de la CoQ10.',pro:'En cas de traitement par statines avec apparition de douleurs musculaires, votre médecin doit en être informé.'});
+  recs.push({pri:'🟢',cat:'NUTRITION GÉNÉRALE',col:'var(--bio)',edu:'Une alimentation variée reste la base de l\'équilibre biologique.',food:'½ assiette légumes, protéines de qualité, graisses insaturées, hydratation 1.5–2L/j. Limiter ultra-transformés et sucres ajoutés.',pro:'Un diététicien peut vous aider à personnaliser votre alimentation selon vos résultats biologiques.'});
+
+  return `
+  <div class="panel" style="padding:14px;margin-bottom:10px;border-color:rgba(0,255,159,0.2);background:rgba(0,255,159,0.04)">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--bio);font-weight:700;letter-spacing:0.12em;margin-bottom:6px">🌿 INFORMATIONS ÉDUCATIVES</div>
+    <div style="font-size:12px;color:var(--t2);line-height:1.7">Ces informations sont <strong style="color:var(--t1)">exclusivement éducatives</strong>. Elles ne constituent pas des recommandations médicales ou des prescriptions. Consultez toujours un professionnel de santé.</div>
+  </div>
+  ${recs.map((r,i)=>`<div class="panel" style="padding:14px;margin-bottom:8px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <span style="font-size:20px">${r.pri}</span>
+      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:${r.col};letter-spacing:0.08em">${r.cat}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="padding:9px 12px;background:rgba(255,255,255,0.02);border-left:2px solid ${r.col}">
+        <div style="font-family:var(--mono);font-size:8px;color:${r.col};letter-spacing:0.1em;margin-bottom:4px">INFO</div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.6">${r.edu}</div>
+      </div>
+      <div style="padding:9px 12px;background:rgba(0,255,159,0.04);border-left:2px solid rgba(0,255,159,0.3)">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--bio);letter-spacing:0.1em;margin-bottom:4px">ALIMENTATION</div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.6">${r.food}</div>
+      </div>
+      <div style="padding:9px 12px;background:rgba(0,212,255,0.04);border-left:2px solid rgba(0,212,255,0.25)">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--cry);letter-spacing:0.1em;margin-bottom:4px">→ VOTRE MÉDECIN</div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.6">${r.pro}</div>
+      </div>
+    </div>
+  </div>`).join('')}`;
+}
+
+function renderHistory(){
+  return `
+  <div class="panel" style="padding:14px;margin-bottom:10px">
+    <div style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.1em;margin-bottom:8px">HISTORIQUE DES BILANS</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Sauvegardez chaque bilan pour suivre l'évolution de vos marqueurs dans le temps.</div>
+    <button class="btn" onclick="saveBilan()">${t('history_save')}</button>
+  </div>
+  ${S.history.length===0?`<div class="panel" style="padding:32px;text-align:center">
+    <div style="font-size:36px;margin-bottom:12px">📋</div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:0.12em">${t('history_empty')}</div>
+  </div>`:S.history.slice().reverse().map(h=>`<div class="hc">
+    <div class="dot ${Z[h.dominant||'nd'].dot}" style="width:8px;height:8px;border-radius:50%"></div>
+    <div style="flex:1">
+      <div style="font-family:var(--mono);font-size:12px;font-weight:700">${h.date}</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:3px">${h.markers} MARQUEURS · ${Z[h.dominant||'nd'].short}</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button onclick="loadBilan('${h.id}')" class="btn-ghost" style="font-size:9px;padding:6px 10px">CHARGER</button>
+      <button onclick="deleteBilan('${h.id}')" style="padding:6px 10px;border:1px solid rgba(255,51,85,0.3);background:transparent;color:var(--red);font-family:var(--mono);font-size:9px;cursor:pointer;border-radius:2px">DEL</button>
+    </div>
+  </div>`).join('')}`;
+}
+
+function renderAnalyse(){
+  const hasAccess = trialHasAccess('ai');
+  const hasData=Object.values(S.values).some(v=>v!=='')||S.symptoms.length>0;
+  const conf = getAIConfidence();
+  const anomalies = getAnomalies();
+  const conf=getConf();
+  return `
+  <div class="panel warn" style="padding:14px;margin-bottom:10px">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--amber);font-weight:700;letter-spacing:0.15em;margin-bottom:6px">⚠ AVERTISSEMENT SYSTÈME IA</div>
+    <div style="font-size:12px;color:var(--t2);line-height:1.7">L'analyse IA génère des <strong style="color:var(--t1)">informations éducatives générales</strong>. Elle <strong style="color:var(--red)">ne constitue pas un diagnostic médical</strong>. Consultez toujours votre médecin.</div>
+  </div>
+  ${free?`<div class="panel active" style="padding:18px;margin-bottom:10px">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--cry);font-weight:700;letter-spacing:0.1em;margin-bottom:8px">⚡ PLAN ESSENTIEL REQUIS</div>
+    <div style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.7">L'analyse IA éducative est disponible dans le plan Essentiel à 9€/mois.</div>
+    <button class="btn" onclick="goTab('pricing')">VOIR LES PLANS →</button>
+  </div>`:''}
+  ${!S.loading&&!S.analysis?`<div class="panel" style="padding:32px 20px;text-align:center;${free?'opacity:0.5;pointer-events:none':''}">
+    <div style="font-size:48px;margin-bottom:16px">✨</div>
+    <div style="font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:0.08em;margin-bottom:8px">ANALYSE IA ÉDUCATIVE</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:6px;line-height:1.6">${hasData?'Données détectées. Prêt à générer l\'analyse éducative.':'Saisissez des données dans le bilan ou les symptômes pour commencer.'}</div>
+    ${hasData?`<div style="font-family:var(--mono);font-size:9px;color:${conf.c};margin-bottom:20px;letter-spacing:0.1em">FIABILITÉ: ${conf.level} · ${(conf.pct*100).toFixed(0)}%</div>`:'<div style="margin-bottom:20px"></div>'}
+    <button onclick="analyze()" ${!hasData||free?'disabled':''} class="btn" style="max-width:280px;margin:0 auto">
+      ${free?'🔒 PLAN ESSENTIEL REQUIS':'✨ LANCER L\'ANALYSE IA'}
+    </button>
+  </div>`:''}
+  ${S.loading?`<div class="panel" style="padding:28px">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--cry);letter-spacing:0.2em;margin-bottom:20px;animation:blink 1s infinite">ANALYSE EN COURS...</div>
+    <div class="cockpit-loading">
+      <div class="cl-row"><span>▶</span><span>LECTURE BIOMARQUEURS</span><div class="cl-bar"></div></div>
+      <div class="cl-row" style="animation-delay:.4s"><span>▶</span><span>ANALYSE SYMPTÔMES</span><div class="cl-bar" style="animation-delay:.4s"></div></div>
+      <div class="cl-row" style="animation-delay:.8s"><span>▶</span><span>CROISEMENT DONNÉES</span><div class="cl-bar" style="animation-delay:.8s"></div></div>
+      <div class="cl-row" style="animation-delay:1.2s"><span>▶</span><span>GÉNÉRATION INSIGHTS</span><div class="cl-bar" style="animation-delay:1.2s"></div></div>
+      <div class="cl-row" style="animation-delay:1.6s"><span>▶</span><span>VALIDATION SÉCURITÉ</span><div class="cl-bar" style="animation-delay:1.6s"></div></div>
+    </div>
+  </div>`:''}
+  ${S.error?`<div class="panel alert" style="padding:14px;margin-bottom:10px"><div style="font-size:12px;color:var(--red);line-height:1.7">${S.error}</div></div>`:''}
+  ${S.analysis?`<div class="panel active" style="padding:18px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--seam)">
+      <div style="width:36px;height:36px;border:1px solid var(--seam2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🤖</div>
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.1em">ANALYSE IA // INFORMATIONS ÉDUCATIVES</div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px;letter-spacing:0.1em">PAS UN DIAGNOSTIC · PAS UNE PRESCRIPTION</div>
+      </div>
+    </div>
+    <div class="analysis-text">${S.analysis}</div>
+    <div style="margin-top:14px;padding:10px 12px;background:rgba(255,159,0,0.06);border:1px solid rgba(255,159,0,0.2)">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--amber);line-height:1.6;letter-spacing:0.06em">⚠ INFORMATION ÉDUCATIVE UNIQUEMENT. CONSULTEZ VOTRE MÉDECIN POUR TOUTE DÉCISION DE SANTÉ.</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onclick="analyze()" class="btn-ghost" style="flex:1">${t('ai_relaunch')}</button>
+      <button onclick="exportTxt()" class="btn-ghost" style="flex:1;border-color:rgba(255,85,0,0.3);color:var(--mito)">📄 TXT</button>
+      <button onclick="printReport()" class="btn-ghost" style="flex:1;border-color:rgba(255,215,0,0.3);color:var(--gold)">🖨️ PDF</button>
+    </div>
+  </div>`:''}`;
+}
+
+function renderPricing(){
+  const trial = getTrialInfo();
+  const plans=[
+    {id:'free',      n:'DÉCOUVERTE', p:'Gratuit',  sub:'+ 7 jours essai complet', c:'var(--bio)',  i:'🌱',
+     f:['20 biomarqueurs','Jauges visuelles labo + fonctionnel','Interprétations éducatives','Interactions médicamenteuses','Sauvegarde 3 bilans']},
+    {id:'essentiel', n:'ESSENTIEL',  p:'9€',       sub:'/mois · Sans engagement', c:'var(--cry)',  i:'⚡', pop:true,
+     f:['25 biomarqueurs','✨ Analyse IA éducative','📈 Graphiques d'évolution','🖨️ Rapport PDF médecin','Historique illimité','📅 Rappels intelligents','Interactions médicamenteuses avancées','Groupe Rénal + Mitochondrial + Stress']},
+    {id:'premium',   n:'PREMIUM',    p:'29€',      sub:'/mois · Sans engagement', c:'var(--pur)',  i:'👑',
+     f:['38 biomarqueurs complets','Tout le plan Essentiel','IA avancée + niveau de confiance','Priorisation des anomalies','Alertes personnalisées','Suivi longitudinal','Corrélations entre marqueurs','Rapport PDF professionnel','Explications physiologiques avancées']},
+    {id:'pro',       n:'PROFESSIONNEL', p:'49€',   sub:'/mois · Professionnels santé', c:'var(--gold)', i:'🏥',
+     f:['Tout le plan Premium','🏥 Espace multi-patients','Vue clinique structurée','Interprétation biomédicale','Niveau de confiance IA','Rapport PDF professionnel','Historique complet patients','Recherche multicritère','Export données','Gestion de cabinet']},
+  ];
+
+  return '<div style="text-align:center;margin-bottom:24px">' +
+    '<div style="font-family:var(--mono);font-size:8px;letter-spacing:0.3em;color:var(--t3);margin-bottom:10px">SÉLECTION DE PLAN</div>' +
+    '<div style="font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:0.08em;margin-bottom:8px">PLANS JYTALIS</div>' +
+    `<div style="font-size:13px;color:var(--t2)">7 jours d'essai complet · Sans engagement · Annulable à tout moment</div>` +
+    (trial.daysLeft > 0 && S.plan === 'free' ? `<div style="margin-top:10px;padding:8px 16px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);display:inline-block;font-family:var(--mono);font-size:10px;color:var(--cry)">⏱ ${trial.daysLeft} JOUR${trial.daysLeft>1?'S':''} D'ESSAI RESTANT${trial.daysLeft>1?'S':''}</div>` : '') +
+    '</div>' +
+
+    plans.map(pl=>`<div class="pc ${pl.pop?'pop':''}" style="border-color:${S.plan===pl.id?pl.c+'66':pl.id==='pro'?'rgba(255,215,0,0.2)':pl.pop?'var(--seam2)':'var(--seam)'}${pl.id==='pro'?';background:rgba(255,215,0,0.03)':''}">
+      ${pl.pop?`<div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--hull);border:1px solid var(--cry);padding:3px 16px;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--cry);letter-spacing:0.12em;white-space:nowrap">★ LE PLUS POPULAIRE</div>`:''}
+      ${pl.id==='pro'?`<div style="position:absolute;top:-11px;right:30px;background:var(--hull);border:1px solid var(--gold);padding:3px 12px;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--gold);letter-spacing:0.1em;white-space:nowrap">🏥 PROFESSIONNEL</div>`:''}
+      ${S.plan===pl.id?`<div style="position:absolute;top:12px;right:12px"><span class="tag tag-ok" style="font-size:8px">ACTIF</span></div>`:''}
+
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <span style="font-size:28px">${pl.i}</span>
+        <div>
+          <div style="font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:0.1em;color:${pl.c}">${pl.n}</div>
+          <div style="display:flex;align-items:baseline;gap:4px;margin-top:2px">
+            <span style="font-family:var(--mono);font-size:24px;font-weight:700">${pl.p}</span>
+            <span style="font-size:11px;color:var(--t2)">${pl.sub}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:1px;background:linear-gradient(90deg,transparent,${pl.c},transparent);opacity:.3;margin-bottom:14px"></div>
+
+      <div style="margin-bottom:18px">${pl.f.map(f=>`<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:7px">
+        <span style="color:${pl.c};font-family:var(--mono);font-size:11px;margin-top:1px;flex-shrink:0">✓</span>
+        <span style="font-size:12px;color:var(--t2)">${f}</span>
+      </div>`).join('')}</div>
+
+      <button onclick="selectPlan('${pl.id}')" ${S.plan===pl.id?'disabled':''} class="btn"
+        style="background:${S.plan===pl.id?'transparent':pl.id==='pro'?'rgba(255,215,0,0.08)':pl.id==='premium'?'rgba(153,85,255,0.1)':pl.id==='essentiel'?'rgba(0,212,255,0.08)':'transparent'};color:${S.plan===pl.id?'var(--t3)':pl.c};border-color:${S.plan===pl.id?'var(--t3)':pl.c+'66'}">
+        ${S.plan===pl.id?'✓ PLAN ACTUEL':pl.id==='free'?'CONTINUER GRATUITEMENT':pl.id==='essentiel'?'🚀 DÉMARRER — 7 JOURS GRATUITS':pl.id==='premium'?'👑 ACCÈS PREMIUM':'🏥 ACCÈS PROFESSIONNEL'}
+      </button>
+    </div>`).join('') +
+
+    `<div class="panel" style="padding:14px">
+      <div style="display:flex;justify-content:center;gap:12px;margin-bottom:10px">
+        <span style="font-family:var(--mono);font-size:8px;color:var(--t3);border:1px solid var(--seam);padding:3px 8px">SSL/TLS</span>
+        <span style="font-family:var(--mono);font-size:8px;color:var(--t3);border:1px solid var(--seam);padding:3px 8px">PCI-DSS</span>
+        <span style="font-family:var(--mono);font-size:8px;color:var(--t3);border:1px solid var(--seam);padding:3px 8px">STRIPE</span>
+        <span style="font-family:var(--mono);font-size:8px;color:var(--t3);border:1px solid var(--seam);padding:3px 8px">RGPD</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t3);text-align:center;line-height:1.8;letter-spacing:0.06em">
+        OUTIL ÉDUCATIF UNIQUEMENT · AUCUN DIAGNOSTIC MÉDICAL<br/>
+        contact@jytalis.com · dpo@jytalis.com<br/>
+        <button onclick="goTab('legal')" style="background:none;border:none;color:var(--t3);font-family:var(--mono);font-size:9px;cursor:pointer;text-decoration:underline;letter-spacing:0.1em">CGU & MENTIONS LÉGALES</button>
+      </div>
+    </div>`;
+}
+
+function renderNav(){
+  const tabs=[{id:'dashboard',i:'🏠',l:t('nav_dashboard')},{id:'bilan',i:'🧬',l:t('nav_bilan')},{id:'symptoms',i:'🩺',l:t('nav_symptoms')},{id:'protocol',i:'🌿',l:t('nav_protocol')},{id:'analyse',i:'✨',l:t('nav_analyse')}];
+  return `<nav class="nav">${tabs.map(t=>`
+    <button class="nb${S.tab===t.id?' act':''}" onclick="goTab('${t.id}')">
+      <span class="ni">${t.i}</span>${t.l}
+      ${t.id==='symptoms'&&S.symptoms.length>0?`<div class="nd">${S.symptoms.length>9?'9+':S.symptoms.length}</div>`:''}
+    </button>`).join('')}
+  </nav>`;
+}
+
+// ── FULL RENDER ───────────────────────────────────────────
+function renderApp(){
+  const fullTabs=['pricing','drugs','history','legal','evolution','pro'];
+  if(fullTabs.includes(S.tab)){
+    const T={pricing:t('plan_title')||'PLANS',drugs:t('action_drugs')||'MÉDICAMENTS',history:t('history_title')||'HISTORIQUE',legal:t('legal_title')||'MENTIONS LÉGALES',evolution:t('action_evolution')||'ÉVOLUTION',pro:t('pro_title')||'ESPACE PRO'};
+    const C={pricing:renderPricing,drugs:renderDrugs,history:renderHistory,legal:renderLegal,evolution:renderEvolution,pro:renderProSpace};
+    return `<div style="min-height:100vh;overflow-y:auto;padding-bottom:24px;position:relative;z-index:1">
+      <div class="hdr" style="display:flex;align-items:center;gap:12px">
+        <button onclick="goTab('dashboard')" style="background:none;border:none;color:var(--cry);cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.12em">← RETOUR</button>
+        <span style="font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:0.12em">${T[S.tab]}</span>
+      </div>
+      <div class="ctn">${C[S.tab]()}</div>
+    </div>`;
+  }
+  return `
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:28px;height:28px;border:1px solid var(--seam2);display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(0,212,255,0.08)">🧬</div>
+        <div>
+          <div style="font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:0.08em;color:var(--cry)">JYTALIS</div>
+          <div style="font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:0.18em">${t('app_tagline')} · <button onclick="goTab('legal')" style="background:none;border:none;color:var(--t3);font-family:var(--mono);font-size:7px;cursor:pointer;text-decoration:underline;letter-spacing:0.1em;padding:0">LÉGAL & RGPD</button></div>
+        </div>
+        <div class="dot dot-ok" style="margin-left:4px"></div>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <button onclick="goTab('drugs')" style="background:none;border:1px solid ${S.drugs.length?'rgba(255,51,85,.4)':'var(--seam)'};padding:3px 8px;color:${S.drugs.length?'var(--red)':'var(--t3)'};font-family:var(--mono);font-size:8px;cursor:pointer;letter-spacing:.1em">💊 ${S.drugs.length||'MED'}</button>
+          <button onclick="goTab('pricing')" style="background:none;border:1px solid ${S.plan==='basique'?'rgba(0,212,255,.4)':'var(--seam)'};padding:3px 8px;color:${S.plan==='basique'?'var(--cry)':'var(--t3)'};font-family:var(--mono);font-size:8px;cursor:pointer;letter-spacing:.1em">${S.plan==='pro'?'🏥 PRO':S.plan==='premium'?'👑 PREM':S.plan==='essentiel'?'⚡ ESS':'🌱 FREE'}</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctn">
+      ${S.tab==='dashboard'?renderDashboard():''}
+      ${S.tab==='bilan'?renderBilan():''}
+      ${S.tab==='symptoms'?renderSymptoms():''}
+      ${S.tab==='protocol'?renderProtocol():''}
+      ${S.tab==='analyse'?renderAnalyse():''}
+    </div>
+    ${renderNav()}`;
+}
+
+function render(){
+  if(S.screen==='boot'){document.getElementById('app').innerHTML=renderBoot();return;}
+  // Choix du mode si pas encore défini
+  if(!UIMODE && lv('onboarded','')!==''){
+    document.getElementById('app').innerHTML=renderModeChoice();return;
+  }
+  if(S.screen==='onboarding'){document.getElementById('app').innerHTML=renderOnboarding();return;}
+  // Router selon le mode
+  if(UIMODE==='simple'){
+    document.getElementById('app').innerHTML=renderSimpleApp();
+  } else {
+    document.getElementById('app').innerHTML=renderApp();
+  }
+}
+
+// ── ACTIONS ───────────────────────────────────────────────
+function next(){
+  if(S.step<3){S.step++;render();}
+  else{
+    S.screen='app';
+    sv('onboarded','1');
+    sv('profile',S.profile);
+    if(!UIMODE){
+      document.getElementById('app').innerHTML=renderModeChoice();
+    } else {
+      render();
+    }
+  }
+}
+function prev(){if(S.step>0){S.step--;render();}}
+function finishProfile(){
+  sv('profile',S.profile);
+  // Après onboarding → choix du mode
+  if(!UIMODE){
+    S.screen='app';
+    sv('onboarded','1');
+    sv('profile',S.profile);
+    document.getElementById('app').innerHTML=renderModeChoice();
+    return;
+  }
+  S.step=1;render();
+}
+function goTab(t){
+  if(t==='pdf'){printReport();return;}
+  S.tab=t;render();
+}
+function toggleGroup(id){S.openGroup=S.openGroup===id?null:id;render();}
+function setVal(k,v){
+  // Bloquer si essai expiré et marqueur non accessible
+  const trial = getTrialInfo();
+  const m = SYS.flatMap(s=>s.markers).find(m=>m.k===k);
+  const reqPlan2 = m?.plan || 'free';
+  if(trial.expired && getPlanLevel(S.plan) < getPlanLevel(reqPlan2)){
+    goTab('pricing');
+    return;
+  }
+  S.values[k]=v;
+  clearTimeout(window._st);
+  window._st=setTimeout(()=>sv('values',S.values),300);
+}
+function toggleSym(s){S.symptoms=S.symptoms.includes(s)?S.symptoms.filter(x=>x!==s):[...S.symptoms,s];sv('symptoms',S.symptoms);render();}
+function toggleDrug(d){S.drugs=S.drugs.includes(d)?S.drugs.filter(x=>x!==d):[...S.drugs,d];sv('drugs',S.drugs);render();}
+
+// ════════════════════════════════════════════════
+// STRIPE PAYMENT LINKS
+// Remplacez ces URLs par vos vrais liens Stripe
+// stripe.com → Products → Payment Links
+// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════
+// JYTALIS — CONFIG CENTRALISÉE v5
+// Modifiez ici pour changer prix, plans, features
+// ══════════════════════════════════════════════════════════════
+const CONFIG = {
+  plans: {
+    free:      { id:'free',      name:'Découverte',    price:0,  period:'',    trialDays:7 },
+    essentiel: { id:'essentiel', name:'Essentiel',     price:9,  period:'mois',trialDays:0 },
+    premium:   { id:'premium',   name:'Premium',       price:29, period:'mois',trialDays:0 },
+    pro:       { id:'pro',       name:'Professionnel', price:49, period:'mois',trialDays:0 },
+  },
+  stripeLinks: {
+    essentiel: 'https://buy.stripe.com/VOTRE_LIEN_ESSENTIEL',
+    premium:   'https://buy.stripe.com/VOTRE_LIEN_PREMIUM',
+    pro:       'https://buy.stripe.com/VOTRE_LIEN_PRO',
+  },
+  features: {
+    free:      { markers:20, history:3,  ai:false, evolution:false, pdf:false, alerts:false, pro_space:false },
+    essentiel: { markers:25, history:99, ai:true,  evolution:true,  pdf:true,  alerts:true,  pro_space:false },
+    premium:   { markers:38, history:99, ai:true,  evolution:true,  pdf:true,  alerts:true,  pro_space:false },
+    pro:       { markers:38, history:99, ai:true,  evolution:true,  pdf:true,  alerts:true,  pro_space:true  },
+  },
+  contact: 'contact@jytalis.com',
+  dpo: 'dpo@jytalis.com',
+  version: 'v5.0',
+  trialDays: 7,
+  ai: {
+    confidenceLevels: {
+      low:    { min:0,   label:'FAIBLE',  color:'var(--amber)', desc:'Moins de 30% des marqueurs renseignés' },
+      medium: { min:0.3, label:'MODÉRÉE', color:'var(--cry)',   desc:'Entre 30% et 60% des marqueurs' },
+      high:   { min:0.6, label:'BONNE',   color:'var(--bio)',   desc:'Plus de 60% des marqueurs renseignés' },
+    },
+  },
+};
+
+function getPlanLevel(planId){ return {free:0,essentiel:1,premium:2,pro:3}[planId]||0; }
+function hasFeature(f){ return CONFIG.features[S.plan]?.[f]||false; }
+function planName(id){ return CONFIG.plans[id]?.name||id; }
+function planPrice(id){ const p=CONFIG.plans[id]; return p?.price===0?'Gratuit':`${p.price}€/${p.period}`; }
+
+const STRIPE_LINKS = CONFIG.stripeLinks;
+
+function selectPlan(id){
+  if(id === 'free'){
+    S.plan='free';
+    sv('plan','free');
+    goTab('dashboard');
+    return;
+  }
+  // Redirect vers Stripe Payment Link
+  const link = CONFIG.stripeLinks[id];
+  if(!link || link.includes('VOTRE_LIEN')){
+    const names = {essentiel:'Essentiel 9€/mois',premium:'Premium 29€/mois',pro:'Professionnel 49€/mois'};
+    if(confirm(`⚙️ Stripe non configuré.\n\nActiver le plan "${names[id]||id}" en mode démo ?`)){
+      S.plan=id; sv('plan',id); goTab('dashboard');
+    }
+    return;
+  }
+  // Ouvrir Stripe Checkout
+  // Construire l'URL de retour après paiement
+  const returnUrl = window.location.origin + '/?payment=success';
+  window.location.href = link + '?success_url=' + encodeURIComponent(returnUrl) + '&client_reference_id=' + Date.now();
+}
+
+// Vérifier le retour Stripe après paiement
+function checkStripeReturn(){
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('payment') === 'success' || params.get('success') === '1'){
+    const returnedPlan = params.get('plan') || 'essentiel';
+    S.plan = returnedPlan;
+    sv('plan', returnedPlan);
+    // Nettoyer l'URL
+    window.history.replaceState({}, '', '/');
+    // Afficher confirmation
+    S.tab = 'dashboard';
+    setTimeout(()=>{
+      alert('✅ Paiement confirmé ! Bienvenue dans le plan Essentiel.\nL\'analyse IA est maintenant active.');
+    }, 500);
+  }
+}
+
+
+function saveBilan(){
+  const sysList=SYS.map(s=>({z:sysZone(s)}));
+  const order={out:3,watch:2,ok:1,nd:0};
+  const filled=SYS.flatMap(s=>s.markers).filter(m=>S.values[m.k]);
+  const dominant=sysList.filter(s=>s.z!=='nd').reduce((a,s)=>order[s.z]>order[a]?s.z:a,'nd');
+  const entry={id:Date.now().toString(),date:new Date().toLocaleDateString('fr-FR'),dominant,markers:filled.length,syms:S.symptoms.length,values:{...S.values},symptoms:[...S.symptoms]};
+  S.history=[...S.history.slice(-11),entry];
+  sv('history',S.history);
+  checkReminders();
+  alert(`✅ Bilan sauvegardé · ${filled.length} marqueurs · Statut: ${Z[dominant].short}`);
+  render();
+}
+function loadBilan(id){
+  const h=S.history.find(x=>x.id===id);if(!h)return;
+  S.values={...h.values};S.symptoms=[...h.symptoms];
+  sv('values',S.values);sv('symptoms',S.symptoms);S.tab='bilan';render();
+}
+function deleteBilan(id){if(!confirm('Supprimer ce bilan ?'))return;S.history=S.history.filter(x=>x.id!==id);sv('history',S.history);render();}
+
+
+function exportRgpd(){
+  let t = 'JYTALIS — EXPORT DONNÉES PERSONNELLES\n';
+  t += '(Conformément au droit d\'accès RGPD Art. 15)\n';
+  t += '═'.repeat(50) + '\n\n';
+  t += 'Date d\'export : ' + new Date().toLocaleString('fr-FR') + '\n';
+  t += 'Application : Jytalis v4 — Outil éducatif\n\n';
+  t += 'DONNÉES BIOLOGIQUES SAISIES\n' + '─'.repeat(40) + '\n';
+  Object.entries(S.values).filter(([,v])=>v!=='').forEach(([k,v])=>{
+    const m=SYS.flatMap(s=>s.markers).find(m=>m.k===k);
+    t += (m?m.l:k) + ': ' + v + ' ' + (m?m.u:'') + '\n';
+  });
+  if(!Object.values(S.values).some(v=>v!=='')) t += 'Aucune valeur saisie\n';
+  t += '\nSYMPTÔMES\n' + '─'.repeat(40) + '\n';
+  S.symptoms.forEach(s=>t+=s+'\n');
+  if(!S.symptoms.length) t += 'Aucun symptôme renseigné\n';
+  t += '\nMÉDICAMENTS\n' + '─'.repeat(40) + '\n';
+  S.drugs.forEach(d=>t+=d+'\n');
+  if(!S.drugs.length) t += 'Aucun médicament renseigné\n';
+  t += '\nPROFIL\n' + '─'.repeat(40) + '\n';
+  t += 'Prénom : ' + (S.profile.name||'Non renseigné') + '\n';
+  t += 'Âge : ' + (S.profile.age||'Non renseigné') + '\n';
+  t += '\n' + '═'.repeat(50) + '\n';
+  t += 'Ces données sont stockées uniquement sur votre appareil.\n';
+  t += 'Pour les supprimer : Paramètres navigateur → Données du site → Effacer.\n';
+  t += 'Contact DPO : dpo@jytalis.com\n';
+  const b=new Blob([t],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='Jytalis_MesDonnees_RGPD.txt';
+  a.click();
+}
+
+function exportTxt(){
+  const sysList=SYS.map(s=>({...s,z:sysZone(s)}));
+  let t='JYTALIS // RAPPORT BIOLOGIQUE ÉDUCATIF\n'+'═'.repeat(50)+'\n';
+  t+='⚠ OUTIL ÉDUCATIF UNIQUEMENT — PAS UN DIAGNOSTIC MÉDICAL\n'+'═'.repeat(50)+'\n\n';
+  t+=`DATE: ${new Date().toLocaleDateString('fr-FR')}\n`;
+  if(S.profile.name)t+=`OPÉRATEUR: ${S.profile.name}\n`;
+  t+='\nVUE SYSTÈMES\n'+'─'.repeat(40)+'\n';
+  sysList.forEach(({name,z,markers})=>{const f=markers.filter(m=>S.values[m.k]);if(f.length)t+=`${name}: ${Z[z].short} (${f.length}/${markers.length})\n`;});
+  t+='\nBIOMARQUEURS\n'+'─'.repeat(40)+'\n';
+  SYS.forEach(s=>{const f=s.markers.filter(m=>S.values[m.k]);if(!f.length)return;t+=`\n${s.name}\n`;f.forEach(m=>{const z=getZ(m,S.values[m.k]);t+=`  ${m.l.padEnd(20)} ${String(S.values[m.k]).padStart(8)} ${m.u.padEnd(12)} ${Z[z].short}\n`;t+=`  Réf.médicale: ${m.rev?`<${m.lRef.max}`:`${m.lRef.min}–${m.lRef.max}`} ${m.u} | Réf.fonctionnelle: ${m.rev?`<${m.fRef.max}`:`${m.fRef.min}–${m.fRef.max}`} ${m.u}\n`;if(z!=='ok'&&z!=='nd')t+=`  → ${m.ctx[z]}\n`;});});
+  if(S.symptoms.length){t+=`\nSYMPTÔMES (${S.symptoms.length})\n`+'─'.repeat(40)+'\n';S.symptoms.forEach(s=>t+=`  · ${s}\n`);}
+  if(S.drugs.length){t+='\nMÉDICAMENTS\n'+'─'.repeat(40)+'\n';S.drugs.forEach(d=>t+=`  · ${d}\n`);}
+  if(S.analysis)t+=`\nANALYSE IA ÉDUCATIVE\n${'─'.repeat(40)}\n${S.analysis}\n`;
+  t+='\n'+'═'.repeat(50)+'\nOUTIL ÉDUCATIF UNIQUEMENT · AUCUN DIAGNOSTIC MÉDICAL\nJYTALIS v4 | contact@jytalis.com\n';
+  const b=new Blob([t],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download=`JYTALIS_${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.txt`;a.click();
+}
+
+async function analyze(){
+  if(S.plan==='free'){S.error="L'analyse IA éducative est disponible dans le plan Essentiel (9€/mois).";render();return;}
+  S.loading=true;S.analysis='';S.error='';render();
+  const sysList=SYS.map(s=>({...s,z:sysZone(s)}));
+  const sysDesc=sysList.filter(s=>s.z!=='nd').map(({name,z})=>`${name}: ${Z[z].short}`).join(', ');
+  const filled=Object.entries(S.values).filter(([,v])=>v!=='').map(([k,v])=>{
+    const m=SYS.flatMap(s=>s.markers).find(m=>m.k===k);
+    const z=getZ(m,v);
+    return `- ${m?m.l:k}: ${v} ${m?m.u:''} [${Z[z].short}${m?` · réf: ${m.rev?`<${m.fRef.max}`:`${m.fRef.min}-${m.fRef.max}`} ${m.u}`:''}]`;
+  }).join('\n');
+  const conf=getConf();
+
+  const anomalyList = anomalies.slice(0,5).map(m=>`- ${m.l}: ${m.v} ${m.u} [${Z[m.z]?.short}] — réf: ${m.rev?`<${m.fRef.max}`:`${m.fRef.min}-${m.fRef.max}`} ${m.u}`).join('\n');
+  const conf2 = getAIConfidence();
+
+  const prompt=`Tu es un assistant éducatif en biologie pour Jytalis.
+
+RÈGLES STRICTES — IMPÉRATIVES :
+1. INFORMATIONS ÉDUCATIVES GÉNÉRALES uniquement
+2. AUCUN diagnostic médical — jamais
+3. AUCUNE prescription ni dosage de médicament
+4. Pour toute décision de santé → renvoyer systématiquement vers un médecin
+5. Formulations prudentes : "peut contribuer", "certaines études suggèrent", "un professionnel peut évaluer"
+6. Jamais "votre problème est X" → "ces données méritent d'être discutées avec votre médecin"
+7. Langage accessible, non alarmiste
+
+DONNÉES BIOLOGIQUES (fiabilité: ${conf.level}) :
+${filled||'Aucune donnée saisie'}
+
+SYSTÈMES : ${sysDesc||'—'}
+SYMPTÔMES : ${S.symptoms.join(', ')||'Aucun'} (intensité: ${S.intensity}/10)
+${S.freeText?`DESCRIPTION: "${S.freeText}"`:''}
+${S.drugs.length?`MÉDICAMENTS: ${S.drugs.join(', ')}`:''}
+
+Structure de réponse :
+
+🎯 ANOMALIES PRIORITAIRES
+Commencez par les ${anomalies.length > 0 ? anomalies.length + ' anomalie(s) détectée(s)' : 'points importants'}
+
+📊 VUE D'ENSEMBLE
+Résumé éducatif neutre et prudent des données
+
+💡 POINTS D'ATTENTION
+2-3 éléments qui pourraient mériter une attention — formulés de façon éducative
+
+🥗 INFORMATIONS NUTRITIONNELLES
+Principes généraux d'alimentation en lien avec les données
+
+👨‍⚕️ RECOMMANDATION
+Toujours terminer par une invitation à consulter un professionnel de santé
+
+Max 400 mots. Ton éducatif et non alarmiste.`;
+
+  try{
+    const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    if(!res.ok){const d=await res.json().catch(()=>({}));S.error=d.error||'ERREUR SERVEUR';S.loading=false;render();return;}
+    const data=await res.json();S.analysis=data.text||'';
+  }catch{
+    S.error='CONNEXION API REQUISE — Ajoutez ANTHROPIC_API_KEY dans Netlify → Site settings → Environment variables pour activer l\'analyse IA.';
+  }
+  S.loading=false;render();
+}
+
+// ── BOOT SEQUENCE ─────────────────────────────────────────
+function boot(){
+  S.screen='boot';render();
+  setTimeout(()=>{
+    S.screen=hasOnboarded?'app':'onboarding';
+    render();
+  },2800);
+}
+
+checkStripeReturn();
+
+// ── RAPPELS INTELLIGENTS ─────────────────────────────────
+function checkReminders(){
+  if(S.plan === 'free') return; // Essentiel uniquement
+
+  const hist = S.history;
+  if(!hist.length) return;
+
+  const lastBilan = hist[hist.length-1];
+  const lastDate = lastBilan?.date;
+  if(!lastDate) return;
+
+  // Parser la date française (dd/mm/yyyy)
+  const parts = lastDate.split('/');
+  if(parts.length !== 3) return;
+  const last = new Date(parseInt(parts[2]), parseInt(parts[1])-1, parseInt(parts[0]));
+  const now = new Date();
+  const daysSince = Math.floor((now - last) / (1000*60*60*24));
+
+  // Rappel si > 60 jours sans bilan
+  if(daysSince > 60){
+    const reminded = lv('last_reminder','');
+    const today = now.toLocaleDateString('fr-FR');
+    if(reminded !== today){
+      sv('last_reminder', today);
+      setTimeout(()=>{
+        if(confirm(`📅 Rappel Jytalis\n\nVotre dernier bilan date d'il y a ${daysSince} jours.\n\nVoulez-vous mettre à jour vos valeurs biologiques ?`)){
+          goTab('bilan');
+        }
+      }, 2000);
+    }
+  }
+
+  // Vérifier les marqueurs hors plage dans le dernier bilan
+  const outMarkers = SYS.flatMap(s=>s.markers).filter(m=>{
+    const v = lastBilan.values?.[m.k];
+    return v && getZ(m, v) === 'out';
+  });
+
+  if(outMarkers.length > 0 && daysSince > 30){
+    const alertKey = 'alert_' + lastDate;
+    if(!lv(alertKey, '')){
+      sv(alertKey, '1');
+      setTimeout(()=>{
+        console.info('Jytalis: ' + outMarkers.length + ' marqueur(s) hors plage dans le dernier bilan');
+      }, 3000);
+    }
+  }
+}
+
+checkReminders();
+// ── GESTION PATIENTS (Plan Pro) ─────────────────────────
+function getPatients(){ return JSON.parse(lv('pro_patients','[]')); }
+function savePatients(p){ sv('pro_patients',p); }
+
+function addPatient(){
+  const name=prompt('Nom du patient :');
+  if(!name?.trim())return;
+  const age=prompt('Âge (optionnel) :')||'';
+  const sex=confirm('OK = Homme / Annuler = Femme')?'H':'F';
+  const notes=prompt('Notes cliniques (optionnel) :')||'';
+  const patients=getPatients();
+  patients.unshift({id:Date.now().toString(),name:name.trim(),age,sex,notes,createdAt:new Date().toLocaleDateString('fr-FR'),bilans:[]});
+  savePatients(patients);render();
+}
+
+function loadPatient(id){
+  const p=getPatients().find(x=>x.id===id);if(!p)return;
+  const last=(p.bilans||[])[0];
+  if(last){S.values={...last.values};S.symptoms=[...(last.symptoms||[])];sv('values',S.values);sv('symptoms',S.symptoms);}
+  S.currentPatient=p;S.tab='bilan';render();
+}
+
+function savePatientBilan(patientId){
+  const patients=getPatients();const idx=patients.findIndex(x=>x.id===patientId);if(idx<0)return;
+  const b={id:Date.now().toString(),date:new Date().toLocaleDateString('fr-FR'),values:{...S.values},symptoms:[...S.symptoms]};
+  if(!patients[idx].bilans)patients[idx].bilans=[];
+  patients[idx].bilans.unshift(b);savePatients(patients);
+}
+
+boot();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('/sw.js').then(r=>{
+      console.log('SW registered');
+    }).catch(e=>console.warn('SW failed:', e));
+  });
+}
+</script>
+</body>
+</html>
